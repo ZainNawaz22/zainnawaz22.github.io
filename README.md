@@ -14,13 +14,15 @@ A static GitHub Pages site. Open `index.html` directly or serve this folder with
 
 ## Implementation
 
-`styles/base.css` defines shared typography and colors. Page-specific layouts live in `styles/index.css`, `styles/projects.css`, and `styles/resume.css`. The locally hosted typefaces include their licenses in `fonts/`.
+`styles/base.css` defines shared typography and colors. Page-specific layouts live in `styles/index.css`, `styles/projects.css`, and `styles/resume.css`.
 
-`scripts/main.js` adds the grid/list switch, project dialogs, ring lookup example, and email copy control. The project descriptions and native disclosures remain available without JavaScript.
+The site uses two self-hosted typefaces under the SIL Open Font License, with their licenses in `fonts/`. Piazzolla sets the name, headings, and case study text. Geologica sets the navigation, buttons, and short descriptions. Both files are subset to Latin characters, and Piazzolla's weights are limited to the ones the site uses.
+
+`scripts/main.js` adds the grid/list switch, project dialogs, ring lookup example, and email copy control. Each project dialog takes its colour, stack, and link from the project card. The project descriptions and native disclosures remain available without JavaScript.
 
 ## Hero
 
-The hero is a full-screen WebGL 2 scene drawn by `scripts/landscape.js`: a golden-hour desert where the name stands as red sandstone letters with a white marble inlay band. Everything is raymarched in one fragment shader. The letters are extruded from a signed distance field of the typeset name, so they use Instrument Sans and change if the text in `compose()` changes.
+The hero is a full-screen WebGL 2 scene drawn by `scripts/landscape.js`: a golden-hour desert where the name stands as red sandstone letters with a white marble inlay band. Everything is raymarched in one fragment shader. The letters are extruded from a signed distance field of the typeset name, so they use Piazzolla Black and change if the text in `compose()` changes.
 
 - **Opening:** the letters rise out of the sand in reading order while the sun comes up from behind the ridge. The copy arrives after them.
 - **Pointer:** the sun follows the pointer, so its shadows sweep across the ground. On touch screens, tap the sky to move the sun or drag across the scene. Tap the ground to send a ripple through the sand.

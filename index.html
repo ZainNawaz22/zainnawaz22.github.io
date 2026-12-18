@@ -4,12 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Zain Nawaz | Full-stack &amp; AI Engineer</title>
-    <meta name="description" content="Selected work by Zain Nawaz, a full-stack and AI engineer in Lahore. Explore equity research tools, a VS Code extension, web applications and data pipelines.">
+    <meta name="description" content="Zain Nawaz is a full-stack and AI engineer in Lahore. His projects include an equity research backend, a VS Code extension, web apps and data pipelines.">
     <meta name="theme-color" content="#f9f8f4">
     <link rel="canonical" href="https://zainnawaz22.github.io/">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link rel="preload" href="fonts/piazzolla.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/piazzolla-italic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles/base.css">
     <link rel="stylesheet" href="styles/projects.css">
     <link rel="stylesheet" href="styles/index.css">
@@ -17,7 +20,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://zainnawaz22.github.io/">
     <meta property="og:title" content="Zain Nawaz | Full-stack &amp; AI Engineer">
-    <meta property="og:description" content="Selected work by Zain Nawaz, a full-stack and AI engineer in Lahore. Explore equity research tools, a VS Code extension, web applications and data pipelines.">
+    <meta property="og:description" content="Zain Nawaz is a full-stack and AI engineer in Lahore. His projects include an equity research backend, a VS Code extension, web apps and data pipelines.">
     <meta property="og:image" content="https://zainnawaz22.github.io/images/share.png">
     <meta property="og:image:alt" content="The name Zain Nawaz standing as sandstone letters in a desert at sunset, above the line Full-stack and AI engineer in Lahore">
     <meta name="twitter:card" content="summary_large_image">
@@ -47,6 +50,7 @@
         <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></symbol>
         <symbol id="linkedin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></symbol>
         <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+        <symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></symbol>
     </svg>
     <header class="stage">
         <div class="masthead container">
@@ -70,7 +74,7 @@
         <div class="stage-copy container">
             <h1>Zain Nawaz</h1>
             <p class="role">Full-stack &amp; AI engineer in Lahore</p>
-            <p class="bio">I build web apps, AI tools, and the data pipelines behind them. Currently a Data Analytics Intern at <a href="#experience">Systems Limited</a>.</p>
+            <p class="bio">Currently a data analytics intern at <a href="#experience">Systems Limited</a>.</p>
             <div class="actions">
                 <a class="primary" href="#projects"><span>View projects</span> <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
                 <a class="social" href="https://github.com/ZainNawaz22" aria-label="GitHub" title="GitHub"><svg class="icon" aria-hidden="true"><use href="#github"/></svg></a>
@@ -79,10 +83,6 @@
             </div>
         </div>
         <div class="stage-tools">
-            <p class="sun-hint" aria-hidden="true">
-                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5m0 15V22M2 12h2.5m15 0H22M4.9 4.9l1.8 1.8m10.6 10.6 1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
-                <span>The sun follows your pointer</span>
-            </p>
             <button type="button" id="motion" aria-label="Pause motion" title="Pause motion" hidden>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14"/><path d="m7 4 12 8-12 8Z"/></svg>
             </button>
@@ -92,7 +92,7 @@
     <main class="container">
         <section aria-labelledby="projects" class="work">
             <div class="section-head">
-                <h2 id="projects">Selected projects</h2>
+                <h2 id="projects">Projects</h2>
                 <div class="views" role="group" aria-label="Project layout" hidden>
                     <button type="button" aria-label="Grid view" title="Grid view" aria-pressed="true" data-view="grid">
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -114,19 +114,18 @@
                     </div>
                     <h3>TradeMind AI</h3>
                     <p>I built our team’s ML backend for 584 US stocks. Its fact-checker caught invented percentages in 500 synthetic reports.</p>
-                    <p class="stack">Python · PyTorch · FastAPI · React</p>
+                    <p class="stack">Python, PyTorch, FastAPI, React</p>
                     <details>
                         <summary>Project details <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
                         <div class="study">
-                            <p>What could an analyst have known on a given day? For my final-year project, I built a pipeline to align prices, news, and company filings by the date each became available.</p>
-                            <p class="caption">Private team project. The demo uses 40 fictional companies to illustrate the interface.</p>
+                            <p>For my final-year project, I built a pipeline that lines up prices, news, and company filings by the date each became public. A model trained on it only sees what an analyst could have known that day.</p>
                             <h4>Keeping future data out</h4>
-                            <p>A company can publish its quarterly results weeks after the quarter ends. Using the end of the quarter in a backtest would let the model see results before anyone else could.</p>
+                            <p>Companies often publish quarterly results weeks after the quarter ends. Dating those results by the end of the quarter would let a backtest see them before anyone else could.</p>
                             <a class="screenshot" href="images/projects/report.webp"><img src="images/projects/report.webp" width="1600" height="1000" loading="lazy" alt="Sample company report comparing model signals and price history"></a>
                             <h4>From three signals to one explanation</h4>
                             <p>An LSTM reads prices, LightGBM evaluates fundamentals, and FinBERT scores news. A separate model combines those signals. I added a rule-based check that compares each generated summary with the stored results.</p>
                             <h4>What the checker missed</h4>
-                            <p>In an offline test with 500 synthetic reports, the checker caught every invented percentage and accepted all 500 unchanged summaries. It missed every swap of “above” for “below”. That test showed exactly where checking numbers falls short.</p>
+                            <p>In an offline test with 500 synthetic reports, the checker caught every invented percentage and accepted all 500 unchanged summaries. It missed every swap of “above” for “below”, because it only compares numbers.</p>
                             <a class="screenshot" href="images/projects/market.webp"><img src="images/projects/market.webp" width="1600" height="814" loading="lazy" alt="TradeMind market map grouping stocks by sector"></a>
                         </div>
                     </details>
@@ -151,16 +150,15 @@
                         </div>
                     </div>
                     <h3>CV Tailor</h3>
-                    <p>I built this app for my job search. It’s generated 31 tailored résumé PDFs from one profile and checks for invented skills.</p>
-                    <p class="stack">Next.js · TypeScript · Gemini · LaTeX</p>
+                    <p>I built this app for my job search. It has made 31 tailored résumé PDFs from one profile and rejects skills the profile doesn’t list.</p>
+                    <p class="stack">Next.js, TypeScript, Gemini, LaTeX</p>
                     <details>
                         <summary>Project details <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
                         <div class="study">
-                            <p>I describe the same project differently for different jobs. For a data role I lead with TradeMind’s pipeline. For a web role I highlight its API. CV Tailor picks the right version from my profile.</p>
+                            <p>I describe the same project differently for different jobs. For a data role I lead with TradeMind’s pipeline, and for a web role with its API. CV Tailor picks the right version from my profile.</p>
                             <a class="screenshot" href="images/projects/tailor.webp"><img src="images/projects/tailor.webp" width="1500" height="964" loading="lazy" alt="CV Tailor job editor with sample application history"></a>
-                            <p class="caption">Private app with sample job and application data.</p>
                             <h4>Keeping the résumé grounded</h4>
-                            <p>The model selects existing bullet points by ID. In one test I added Haskell to the proposed skills list. The validator rejected the selection because the source profile contained no Haskell experience.</p>
+                            <p>The model can only pick existing bullet points by ID. In one test I added Haskell to its proposed skills, and the validator rejected the selection because my profile has no Haskell experience.</p>
                             <h4>One application at a time</h4>
                             <p>Each run saves an editable document. I can revise it, generate a cover letter, and export a typeset PDF through LaTeX while keeping the master profile intact.</p>
                         </div>
@@ -178,14 +176,13 @@
                     </div>
                     <h3>Umrah ERP</h3>
                     <p>I co-developed an Umrah transport platform. In a retry test, my payment tool received the same request twice and recorded it once.</p>
-                    <p class="stack">Next.js · FastAPI · PostgreSQL · MCP</p>
+                    <p class="stack">Next.js, FastAPI, PostgreSQL, MCP</p>
                     <details>
                         <summary>Booking demo <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
                         <div class="study">
                             <p>Agents, dispatchers, and accountants work on the same booking. I built a Model Context Protocol server that checks which tools each person can use through Claude or ChatGPT.</p>
                             <h4>One booking, three roles</h4>
                             <div class="booking-example">
-                                <p class="caption">Sample trip · Jeddah to Makkah · 6 passengers</p>
                                 <div class="roles-switch" role="group" aria-label="View this booking as" hidden>
                                     <button type="button" aria-pressed="true">Agent</button>
                                     <button type="button" aria-pressed="false">Dispatch</button>
@@ -198,7 +195,6 @@
                                 </div>
                             </div>
                             <a class="screenshot" href="images/projects/booking.webp"><img src="images/projects/booking.webp" width="1440" height="800" loading="lazy" alt="Umrah ERP’s empty booking form for guest, payment, vehicle, and trip details"></a>
-                            <p class="caption">The booking form is shown without customer data. The live platform requires an account.</p>
                             <h4>When a payment request runs twice</h4>
                             <p>I made payment requests safe to retry. In a test, two identical requests arrived together and produced one posted payment. Reusing the same ID with a different amount triggered a conflict.</p>
                         </div>
@@ -217,13 +213,12 @@
                     </div>
                     <h3>Codegraphify</h3>
                     <p>My VS Code extension searches code in 28 languages. It also maps dependencies across JavaScript, TypeScript, and Python files.</p>
-                    <p class="stack">TypeScript · Tree-sitter · Qdrant</p>
+                    <p class="stack">TypeScript, Tree-sitter, Qdrant</p>
                     <details>
                         <summary>Project details <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
                         <div class="study">
-                            <p>I built Codegraphify to help developers find their way around an unfamiliar repository. Searching for a task brings back the relevant functions with paths and line numbers.</p>
+                            <p>Codegraphify helps developers find their way around an unfamiliar repository. Searching for a task brings back the relevant functions with paths and line numbers.</p>
                             <a class="screenshot" href="images/projects/graph.webp"><img src="images/projects/graph.webp" width="1500" height="890" loading="lazy" alt="The extension’s graph renderer using a sample checkout codebase"></a>
-                            <p class="caption">Sample class relationships rendered by the extension.</p>
                             <h4>Two views of the same code</h4>
                             <p>Tree-sitter identifies symbols and relationships. I use those symbols for semantic search in Qdrant and the relationships for local class and file graphs. The graphs flag import cycles and let developers jump back to source.</p>
                             <p>A file watcher compares content hashes before re-indexing. Saving an unchanged file skips parsing and embedding entirely.</p>
@@ -236,14 +231,14 @@
             <div class="more">
                 <article class="project" id="cloudvault">
                     <h3>CloudVault</h3>
-                    <p>I built a serverless photo gallery with separate controls for uploaders and moderators.</p>
-                    <p class="stack">AWS Amplify · S3 · Lambda · React</p>
+                    <p>A serverless photo gallery on AWS, with separate controls for uploaders and moderators.</p>
+                    <p class="stack">AWS Amplify, S3, Lambda, React</p>
                     <details>
                         <summary>Project details <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
                         <div class="study">
-                            <p>I built a shared photo library with AWS Amplify. Cognito handles identity, S3 stores the photos, and AppSync serves metadata. Uploaders can manage their own photos, while admins can moderate the whole gallery.</p>
+                            <p>The gallery runs on AWS Amplify. Cognito handles sign-in, S3 stores the photos, and AppSync serves their metadata. Uploaders manage their own photos, and admins can moderate the whole gallery.</p>
                             <a class="screenshot" href="images/projects/cloud.webp"><img src="images/projects/cloud.webp" width="1500" height="964" loading="lazy" alt="CloudVault’s local demo gallery showing four landscape illustrations"></a>
-                            <p>The project includes a local demo so developers can try the user and admin roles without deploying AWS resources.</p>
+                            <p>A local demo lets developers try both roles without deploying anything to AWS.</p>
                         </div>
                     </details>
                     <a class="direct" href="https://github.com/ZainNawaz22/cloud-project">Code on GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -251,20 +246,19 @@
                 <article class="project" id="anki-mon">
                     <h3>AnkiNick-Mon</h3>
                     <p>I built the multiplayer backend and live leaderboards for our Anki add-on. Two minutes of study decide who goes first in a match.</p>
-                    <p class="stack">FastAPI · WebSockets · SQLAlchemy</p>
+                    <p class="stack">FastAPI, WebSockets, SQLAlchemy</p>
                     <details>
                         <summary>Match demo <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
                         <div class="study">
-                            <p>Our team turned Anki flashcard reviews into a multiplayer game. Players join a match with a code. Whoever learns more cards during the two-minute study round gets the first turn.</p>
+                            <p>Our team turned Anki flashcard reviews into a multiplayer game. Players join a match with a code, and whoever learns more cards in the two-minute study round gets the first turn.</p>
                             <div class="example match">
-                                <p class="caption">Sample match · simulated score update</p>
                                 <div class="score"><strong>You</strong><span class="bar"></span><span id="cards">11 cards</span></div>
                                 <div class="score"><strong>Mina</strong><span class="bar"></span><span>12 cards</span></div>
                                 <p role="status">Mina leads by one card.</p>
                                 <button type="button" hidden>Learn 2 more cards</button>
                             </div>
                             <h4>Keeping the leaderboard current</h4>
-                            <p>I built 34 REST endpoints in FastAPI and designed 12 database tables to keep track of progress and inventory between sessions. When a score changes, my WebSocket server sends the new rankings to connected players without waiting for them to refresh.</p>
+                            <p>I built 34 REST endpoints in FastAPI and designed 12 database tables that keep progress and inventory between sessions. When a score changes, my WebSocket server pushes the new rankings to every connected player.</p>
                         </div>
                     </details>
                     <a class="direct" href="https://ankiweb.net/shared/info/1464455479">AnkiWeb <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -272,13 +266,12 @@
                 <article class="project" id="lawyer-diary">
                     <h3>Digital Lawyer Diary</h3>
                     <p>I worked with lawyers to build a web app for tracking cases, scheduling hearings, and messaging clients.</p>
-                    <p class="stack">Next.js · TypeScript</p>
+                    <p class="stack">Next.js, TypeScript</p>
                     <details>
                         <summary>Diary demo <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
                         <div class="study">
                             <p>When a hearing moves, a lawyer needs to record the new date, plan the next task, and update the client. Conversations with lawyers shaped how I designed the case records, calendar, and task lists.</p>
                             <div class="example diary">
-                                <p class="caption">Fictional case 042 · February 2027</p>
                                 <div class="week" aria-hidden="true">
                                     <span>Mon<b>8</b></span><span>Tue<b>9</b></span><span>Wed<b>10</b></span><span>Thu<b>11</b></span><span>Fri<b>12</b></span>
                                 </div>
@@ -287,7 +280,7 @@
                             </div>
                             <h4>Keeping clients informed</h4>
                             <p>I built the scheduling interface and the client messaging screens. Lawyers can sign in, check their upcoming hearings, and send clients an encrypted message from the diary.</p>
-                            <p class="caption">I worked on the web app. The Android edition has <a href="https://play.google.com/store/apps/details?id=com.digitallawyerdiary.twa">5,000+ downloads on Google Play</a>.</p>
+                            <p>I worked on the web app. The Android edition has <a href="https://play.google.com/store/apps/details?id=com.digitallawyerdiary.twa">5,000+ downloads on Google Play</a>.</p>
                         </div>
                     </details>
                     <a class="direct" href="https://digitallawyerdiary.com/">Live site <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -295,7 +288,7 @@
                 <article class="project" id="ring-dht">
                     <h3>Ring DHT</h3>
                     <p>I wrote a C++ simulator to show how file lookups change when computers join or leave a network.</p>
-                    <p class="stack">C++ · SDL2 · B-trees</p>
+                    <p class="stack">C++, SDL2, B-trees</p>
                     <details>
                         <summary>Routing demo <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
                         <div class="study">
@@ -306,7 +299,6 @@
                                 <svg id="route" viewBox="0 0 320 290" aria-hidden="true"></svg>
                                 <p id="hops" aria-live="polite"></p>
                             </div>
-                            <p class="caption" hidden id="ring-note">This small browser example starts each lookup at node 0. Every fourth position on the ring contains a node.</p>
                             <h4>Shortcuts around the ring</h4>
                             <p>Each node keeps a table of shortcuts to nodes farther ahead. A lookup takes the longest shortcut that still lands before the target, then checks the next node. Each node uses a B-tree to find files locally.</p>
                         </div>
@@ -319,29 +311,29 @@
             <h2 id="experience">Experience</h2>
             <div class="roles">
                 <article>
-                    <p class="mono">Oct 2026 to Present</p>
+                    <p class="date">Oct 2026 to present</p>
                     <h3>Data Analytics Intern <span>at Systems Limited</span></h3>
                     <p>I schedule Databricks workflows, write PySpark and Spark SQL notebooks, and check the data that feeds Power BI dashboards.</p>
                 </article>
                 <article>
-                    <p class="mono">Jan 2024 to Present</p>
+                    <p class="date">Jan 2024 to present</p>
                     <h3>Freelance Developer <span>on Fiverr</span></h3>
-                    <p>I’ve delivered 25+ client projects, from Python automation scripts and REST APIs to full-stack web apps. I work directly with clients from the first brief through deployment.</p>
+                    <p>I’ve delivered 25+ client projects, from Python automation scripts and REST APIs to full-stack web apps.</p>
                 </article>
                 <article>
-                    <p class="mono">Jan 2024 to May 2024</p>
+                    <p class="date">Jan to May 2024</p>
                     <h3>Lab Assistant <span>at FAST-NUCES</span></h3>
-                    <p>I helped 30+ students work through object-oriented programming labs in C++ and designed and graded assignments.</p>
+                    <p>I helped 30+ students through object-oriented programming labs in C++, and wrote and graded their assignments.</p>
                 </article>
                 <a class="text-link" href="resume.html">View full résumé <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
             </div>
         </section>
         <section class="split about" aria-labelledby="about">
-            <h2 id="about">About me</h2>
+            <h2 id="about">About</h2>
             <div>
                 <img src="images/zain.webp" width="116" height="116" loading="lazy" alt="Zain Nawaz">
                 <p>I’m Zain, a software engineer in Lahore, Pakistan. I studied computer science at FAST-NUCES from 2022 to 2026.</p>
-                <p>I like making it easier to check an answer. In TradeMind, that means tracing a summary back to the numbers. In Codegraphify, it means jumping from a search result straight to the function that matters.</p>
+                <p>I like software whose answers are easy to check: a TradeMind summary you can trace back to its numbers, or a Codegraphify result that opens the function it found.</p>
             </div>
         </section>
     </main>
@@ -368,12 +360,13 @@
             <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
         </div>
     </footer>
-    <dialog aria-labelledby="detail-title">
-        <div class="dialog-head">
+    <dialog class="sheet" aria-labelledby="detail-title">
+        <form class="sheet-close" method="dialog">
+            <button aria-label="Close project details" autofocus><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
+        </form>
+        <div class="sheet-head">
             <h3 id="detail-title"></h3>
-            <form method="dialog">
-                <button aria-label="Close project details" autofocus><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
-            </form>
+            <div class="sheet-meta"><p class="stack"></p></div>
         </div>
     </dialog>
     <dialog id="image-viewer" aria-label="Project screenshot">

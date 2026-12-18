@@ -17,7 +17,7 @@ for (const button of views.querySelectorAll("button")) {
 
 // Keep native disclosures as a fallback. Move the original study into the
 // modal so that its screenshots, IDs and interactive state only exist once.
-const dialog = document.querySelector('dialog[aria-labelledby="detail-title"]');
+const dialog = document.querySelector("dialog.sheet");
 if (dialog.showModal) {
     let restoreStudy;
     // The native close event is queued. A second project can open before
@@ -35,11 +35,18 @@ if (dialog.showModal) {
             if (dialog.open) return;
             restore();
             const source = summary.parentElement;
+            const project = source.closest(".project");
             const study = source.querySelector(".study");
-            const card = source.closest(".project").getBoundingClientRect();
-            const direct = source.parentElement.querySelector(".direct");
-            // Keep a single destination per project, including without JS.
-            if (direct) study.append(direct);
+            const card = project.getBoundingClientRect();
+            const direct = project.querySelector(".direct");
+            const meta = dialog.querySelector(".sheet-meta");
+            // The head borrows the card's cover colour, stack and link.
+            const cover = project.querySelector(".cover");
+            const tone = cover && ["sunset", "sky", "sage", "lilac"].find(name => cover.classList.contains(name));
+            if (tone) dialog.dataset.tone = tone;
+            else delete dialog.dataset.tone;
+            meta.querySelector(".stack").textContent = project.querySelector(".stack").textContent;
+            if (direct) meta.append(direct);
             restoreStudy = () => {
                 if (direct) source.after(direct);
                 source.append(study);
@@ -78,6 +85,7 @@ if (dialog.showModal) {
     frame.addEventListener("click", () => zoom.click());
     for (const link of document.querySelectorAll(".screenshot")) {
         link.setAttribute("aria-haspopup", "dialog");
+        link.insertAdjacentHTML("beforeend", '<span class="zoom" aria-hidden="true"><svg class="icon"><use href="#expand"/></svg></span>');
         link.addEventListener("click", event => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
@@ -143,12 +151,11 @@ function drawLookup() {
         shape("text", { x: cx, y: cy + 5, "text-anchor": "middle",
             fill: path.includes(id) ? "white" : "var(--ink)" }, id);
     }
-    hops.textContent = path.join(" → ") + " · Stored at node " + path.at(-1);
+    hops.textContent = path.join(" → ") + ". Stored at node " + path.at(-1) + ".";
 }
 
 slider.addEventListener("input", drawLookup);
 document.querySelector(".ring").hidden = false;
-document.querySelector("#ring-note").hidden = false;
 drawLookup();
 
 

@@ -4,7 +4,6 @@
 (() => {
     const stage = document.querySelector(".stage");
     const canvas = stage.querySelector("#scene");
-    const hint = stage.querySelector(".sun-hint");
     const dialogs = [...document.querySelectorAll("dialog")];
     const gl = canvas.getContext("webgl2", {
         alpha: false, antialias: false, depth: false, stencil: false,
@@ -360,13 +359,13 @@
     // so the far letters read as clearly as the near ones.
     function typeset(lines, spread = 0) {
         const size = lines.length > 1 ? 200 : 180;
-        const font = `700 ${size}px "Instrument Sans", "Segoe UI", sans-serif`;
+        const font = `900 ${size}px "Piazzolla", Georgia, serif`;
         const sheet = document.createElement("canvas");
         let pen = sheet.getContext("2d", { willReadFrequently: true });
         pen.font = font;
         const cap = pen.measureText("H").actualBoundingBoxAscent;
         const pitch = 1.25 * cap, over = .05 * cap;
-        const track = (i, n) => (.16 + spread * i / Math.max(1, n - 1)) * cap;
+        const track = (i, n) => (.2 + spread * i / Math.max(1, n - 1)) * cap;
         const advance = ch => ch === " " ? .5 * cap : pen.measureText(ch).width;
         const widths = lines.map(line => [...line].reduce((sum, ch, i, all) => sum + advance(ch) + (i ? track(i, all.length) : 0), 0));
         const longest = Math.max(...widths);
@@ -601,7 +600,6 @@
     function setSun(x, y) {
         const horizon = view.shift[1];
         aim = [clamp(x, -1.1, 1.1), clamp(y, horizon - .12, Math.min(.86, horizon + 1.25))];
-        stage.classList.add("touched");
         request();
     }
     stage.addEventListener("pointermove", event => {
@@ -629,7 +627,6 @@
         if (d[1] < -.002) {
             const t = -view.pos[1] / d[1];
             pulse = [view.pos[0] + d[0] * t, view.pos[2] + d[2] * t, 0, 1];
-            stage.classList.add("touched");
             request();
         } else setSun(x, y);
     });
@@ -656,14 +653,10 @@
     const watch = new ResizeObserver(resize);
     watch.observe(canvas);
     watch.observe(stage.querySelector(".stage-copy"));
-    if (hint) {
-        const coarse = matchMedia("(pointer: coarse)").matches;
-        hint.querySelector("span").textContent = coarse ? "Tap the sky to move the sun" : "The sun follows your pointer";
-    }
 
     const fontReady = document.fonts ? Promise.all([
-        document.fonts.load('700 180px "Instrument Sans"'),
-        document.fonts.load('italic 48px "Instrument Serif"'),
+        document.fonts.load('900 180px "Piazzolla"'),
+        document.fonts.load('italic 400 48px "Piazzolla"'),
     ]).catch(() => {}) : Promise.resolve();
     Promise.race([fontReady, new Promise(done => setTimeout(done, 2500))]).then(() => {
         ready = true;
