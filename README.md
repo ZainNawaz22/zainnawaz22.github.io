@@ -1,6 +1,6 @@
 # Zain Nawaz | Portfolio
 
-[Portfolio](https://zainnawaz22.github.io/) · [Résumé](https://zainnawaz22.github.io/resume.html)
+[Portfolio](https://zainnawaz22.github.io/) · [Résumé](https://zainnawaz22.github.io/resume.pdf)
 
 A static GitHub Pages site. Open `index.html` directly or serve this folder with a static file server. No build, API key, or external font service is required.
 
@@ -9,12 +9,12 @@ A static GitHub Pages site. Open `index.html` directly or serve this folder with
 - **Content** lives in `index.html`. Each project is an article with a stable fragment ID. Keep IDs used by the résumé when renaming projects.
 - **Featured projects** have a visual preview and a short engineering write-up. The remaining projects use compact rows. Use a public product page, marketplace listing, or public code link when available. Label sign-in pages and use sample data in screenshots.
 - **Screenshots** live in `images/projects/`. The TradeMind AI screens use demo data. The CV Tailor, Codegraphify, and CloudVault previews use example inputs. The booking card is an illustration.
-- **Résumé** content lives in `resume.html`. To refresh `resume.pdf`, print the HTML in Chromium on A4 with default margins, 100% scale, and browser headers and footers off. Check the one-page layout, links, and selectable text before publishing.
+- **Résumé**: `resume.pdf` comes from CV Tailor, my résumé generator. It is rendered from the saved profile with the five projects shown on this site (TradeMind AI, Umrah ERP, Codegraphify, CV Tailor, Anki-Mon) in their default framings, and with the phone number left out. To refresh it, re-render in CV Tailor with the same selection and replace the file. Check the links and selectable text before publishing.
 - **Social preview** uses `images/share.png`. Update this and the metadata if the headline or domain changes.
 
 ## Implementation
 
-`styles/base.css` defines shared typography and colors. Page-specific layouts live in `styles/index.css`, `styles/projects.css`, and `styles/resume.css`.
+`styles/base.css` defines shared typography and colors. Page-specific layouts live in `styles/index.css` and `styles/projects.css`.
 
 The site uses two self-hosted typefaces under the SIL Open Font License, with their licenses in `fonts/`. Piazzolla sets the name, headings, and case study text. Geologica sets the navigation, buttons, and short descriptions. Both files are subset to Latin characters, and Piazzolla's weights are limited to the ones the site uses.
 

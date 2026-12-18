@@ -16,6 +16,6 @@
   "shortcuts": [
     { "name": "Selected projects", "url": "./#projects" },
     { "name": "Experience", "url": "./#experience" },
-    { "name": "Résumé", "url": "./resume.html" }
+    { "name": "Résumé", "url": "./resume.pdf" }
   ]
 }
