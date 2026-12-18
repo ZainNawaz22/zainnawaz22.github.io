@@ -1,15 +1,28 @@
-.resume-page {
-    max-width: 800px;
-    margin: 2rem auto;
-    padding: 0 1.5rem;
-    font-family: Georgia, serif;
-    line-height: 1.6;
-    color: #333;
-}
-
-.resume-headshot {
-    width: 20%;
-    max-width: 150px;
-    border-radius: 8px;
-    margin-bottom: 1rem;
+body { margin: 0 auto; max-width: 52rem; padding: 2rem clamp(1.125rem, 4vw, 2.5rem) 4rem; }
+nav, h3, .contact { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .3em 1em; }
+nav { font-weight: 600; margin-bottom: 3rem; }
+header { margin-bottom: 2em; }
+h1 { font-size: 3.6em; letter-spacing: -.055em; font-weight: 650; }
+h1 span { color: var(--accent); }
+header p { font: italic 2em/1.15 var(--serif); color: var(--ink); }
+.contact { margin-top: 1em; justify-content: flex-start; font-size: .96em; }
+h2 { color: var(--rust); font-size: 1.45em; margin: 1.5em 0 .8em; padding-bottom: .3em; border-bottom: 1px solid var(--rule); }
+article + article { margin-top: 1.2em; }
+h3 { font-size: 1.08em; letter-spacing: -.02em; margin-bottom: .3em; }
+h3 span { color: var(--body); font-weight: 450; font-size: .9em; letter-spacing: 0; }
+main a { color: var(--ink); text-decoration: underline; text-decoration-color: #c97b60; text-underline-offset: .18em; }
+@page { size: A4; margin: 12mm 15mm; }
+@media print {
+    :root { background: white; print-color-adjust: exact; }
+    body { padding: 0; font-size: 11pt; line-height: 1.36; }
+    nav { display: none; }
+    header { margin: 0; }
+    h1 { font-size: 2.65em; }
+    header p { font-size: 1.6em; }
+    .contact { margin-top: .55em; }
+    h2 { font-size: 1.25em; margin: .95em 0 .55em; padding-bottom: .25em; }
+    h3 { font-size: 1.04em; margin-bottom: .2em; }
+    article + article { margin-top: .7em; }
+    article { break-inside: avoid; }
+    p { color: #2b2b27; }
 }
