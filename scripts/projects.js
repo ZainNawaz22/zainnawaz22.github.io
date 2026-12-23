@@ -1,0 +1,303 @@
+const find = selector => document.querySelector(selector);
+
+function verdict(node, word, reason, result = "") {
+    node.dataset.result = result;
+    const strong = document.createElement("strong");
+    strong.textContent = word;
+    node.replaceChildren(strong, " ", Object.assign(document.createElement("span"), { textContent: reason }));
+}
+
+// TradeMind: like the real checker, this compares numbers and nothing else.
+{
+    const STORED = 0.86;
+    const checker = find("#checker"), evidence = find("#evidence");
+    const amount = find("#amount"), word = find("#word");
+    const result = checker.querySelector(".verdict"), reset = checker.querySelector(".reset");
+    const plate = evidence.querySelector(".plate");
+    amount.disabled = word.disabled = false;
+
+    // Zoom the report to the marked value, without showing past its edges.
+    function look(view) {
+        if (view) evidence.dataset.view = view;
+        const mark = plate.querySelector(`.${evidence.dataset.view}`);
+        if (!mark) return void (plate.style.transform = "");
+        const scale = 1.8;
+        const place = (start, size, frame, whole) =>
+            Math.round(Math.min(0, Math.max(frame - whole * scale, frame / 2 - (start + size / 2) * scale)));
+        const x = place(mark.offsetLeft, mark.offsetWidth, evidence.clientWidth, plate.offsetWidth);
+        const y = place(mark.offsetTop, mark.offsetHeight, evidence.clientHeight, plate.offsetHeight);
+        plate.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    }
+    new ResizeObserver(() => look()).observe(evidence);
+    reset.hidden = false;
+    let caught = false;
+
+    function check() {
+        const typed = amount.value.trim().replace(",", ".");
+        const value = typed === "" ? NaN : Number(typed);
+        const swapped = word.textContent === "above";
+        const wrong = value !== STORED;
+        amount.parentElement.classList.toggle("flagged", wrong && !Number.isNaN(value));
+        word.setAttribute("aria-label", swapped ? "above, swap for below" : "below, swap for above");
+        reset.toggleAttribute("data-idle", !wrong && !swapped);
+        if (Number.isNaN(value)) {
+            verdict(result, "Waiting", "Type a percentage.");
+            look("all");
+        } else if (wrong) {
+            caught = true;
+            verdict(result, "Caught", `The report says ${STORED}%.`, "flag");
+            look("number");
+        } else if (swapped) {
+            verdict(result, "Missed", "It only compares numbers.", "miss");
+            look("average");
+        } else {
+            // The only instruction: what to try next.
+            verdict(result, "Passed", caught ? "Now swap “below”." : "Now change the number.");
+            look("all");
+        }
+    }
+    amount.addEventListener("input", check);
+    word.addEventListener("click", () => {
+        // One mistake at a time: a wrong number would hide what the swap shows.
+        amount.value = STORED;
+        word.textContent = word.textContent === "below" ? "above" : "below";
+        check();
+    });
+    reset.addEventListener("click", () => {
+        amount.value = STORED;
+        word.textContent = "below";
+        check();
+        amount.focus();
+    });
+    check();
+}
+
+// Umrah ERP: one request ID records one payment, however often it is sent.
+{
+    const panel = find("#payments"), sent = find("#sent");
+    const result = panel.querySelector(".verdict");
+    let requests = 2;
+    panel.hidden = false;
+
+    function answer(value) {
+        if (value === 450) verdict(result, "Already paid", "Same request ID.");
+        else verdict(result, "Conflict", "That ID already paid 450.", "flag");
+    }
+    function send(value) {
+        requests = Math.min(requests + 1, 99);
+        sent.textContent = requests;
+        sent.closest("dl").dataset.digits = String(requests).length;
+        sent.classList.remove("bump");
+        void sent.offsetWidth;
+        sent.classList.add("bump");
+        answer(value);
+    }
+    find("#pay").addEventListener("click", () => send(450));
+    find("#pay-other").addEventListener("click", () => send(520));
+    answer(450);
+}
+
+// CV Tailor: where each skill appears on page one of resume.pdf, in PDF points
+// from the top left (left, top, right, bottom). Update these with the PDF.
+{
+    const MENTIONS = {
+        PySpark: [[328.2, 128.2, 362.1, 136.5], [446, 312.5, 479.9, 320.8]],
+        PostgreSQL: [[329.6, 139.2, 377.1, 147.5], [488.7, 495.6, 541.5, 503.8], [490.9, 516.5, 538.4, 524.8]],
+        "C++": [[246.2, 183, 266.2, 190.3], [137.6, 401.9, 157.6, 409.2]],
+        React: [[211.1, 139.4, 233.4, 145.8], [75.6, 172.3, 97.9, 178.7], [402, 495.7, 426.7, 502.1]]
+    };
+    const panel = find("#skills"), sheet = find("#sheet .page"), result = panel.querySelector(".verdict");
+    const options = [...panel.querySelectorAll("[aria-pressed]")];
+    panel.hidden = false;
+
+    function ask(option) {
+        const name = option.textContent, places = MENTIONS[name] || [];
+        for (const each of options) each.setAttribute("aria-pressed", String(each === option));
+        sheet.querySelectorAll("i").forEach(mark => mark.remove());
+        places.forEach(([left, top, right, bottom], i) => {
+            const mark = document.createElement("i");
+            mark.style.cssText = `left:${(left - 2) / 6.12}%;top:${(top - 1.8) / 7.92}%;width:${(right - left + 4) / 6.12}%;height:${(bottom - top + 3.6) / 7.92}%;--i:${i}`;
+            sheet.append(mark);
+        });
+        if (places.length) verdict(result, "Allowed", "It’s in my profile.", "flag");
+        else verdict(result, "Refused", "It isn’t in my profile.", "miss");
+    }
+    for (const option of options) option.addEventListener("click", () => ask(option));
+    ask(options[0]);
+}
+
+// Codegraphify: the classes and arrows from the extension's own screenshot.
+{
+    const CLASSES = {
+        // name: [x, y, phone x, phone y, uses]
+        Receipt: [10, 9, 38, 6, []],
+        OrderStore: [71, 9, 80, 6, []],
+        EmailReceipt: [10, 50, 18, 30, ["Receipt"]],
+        OrderService: [32, 50, 50, 47, ["Receipt", "OrderStore"]],
+        Payment: [53, 50, 20, 64, []],
+        PostgresStore: [73, 50, 81, 30, ["OrderStore"]],
+        Cart: [94, 50, 84, 64, []],
+        CardPayment: [34, 91, 23, 93, ["Payment"]],
+        Checkout: [73, 91, 70, 93, ["Payment", "OrderService", "Cart"]]
+    };
+    const panel = find("#classes"), map = panel.querySelector(".map");
+    const svg = map.querySelector("svg"), result = panel.querySelector(".verdict");
+    const nodes = {};
+    let chosen = "Receipt";
+    panel.hidden = false;
+
+    for (const [name, [x, y, mx, my]] of Object.entries(CLASSES)) {
+        const node = Object.assign(document.createElement("button"), { type: "button", textContent: name });
+        node.style.cssText = `--x:${x}%;--y:${y}%;--mx:${mx}%;--my:${my}%`;
+        node.addEventListener("click", () => { chosen = name; draw(); });
+        map.append(nodes[name] = node);
+    }
+    // Everything that uses the class, directly or through another class.
+    function dependents(name, seen = new Set()) {
+        for (const [other, entry] of Object.entries(CLASSES)) {
+            if (entry[4].includes(name) && !seen.has(other)) {
+                seen.add(other);
+                dependents(other, seen);
+            }
+        }
+        return seen;
+    }
+    function path(kind, d) {
+        const item = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        item.setAttribute("class", kind);
+        item.setAttribute("d", d);
+        return item;
+    }
+    function draw() {
+        const affected = dependents(chosen);
+        const shapes = { off: [], on: [] };
+        for (const [name, entry] of Object.entries(CLASSES)) {
+            for (const target of entry[4]) {
+                const a = nodes[name], b = nodes[target];
+                const x1 = a.offsetLeft, y1 = a.offsetTop - a.offsetHeight / 2;
+                const x2 = b.offsetLeft, y2 = b.offsetTop + b.offsetHeight / 2 + 9;
+                const bend = (y1 - y2) / 2;
+                const on = affected.has(name) && (target === chosen || affected.has(target)) ? "on" : "off";
+                shapes[on].push(
+                    path(on, `M${x1} ${y1}C${x1} ${y1 - bend} ${x2} ${y2 + bend} ${x2} ${y2}`),
+                    path(`head ${on}`, `M${x2} ${y2 - 9}l-5.5 10h11z`));
+            }
+        }
+        svg.replaceChildren(...shapes.off, ...shapes.on);
+        for (const [name, node] of Object.entries(nodes)) {
+            node.setAttribute("aria-pressed", String(name === chosen));
+            node.classList.toggle("affected", affected.has(name));
+        }
+        const list = [...affected];
+        const text = list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list.at(-1)}` : list[0];
+        const word = (tag, content) => Object.assign(document.createElement(tag), { textContent: content });
+        if (list.length) result.replaceChildren("Changing ", word("b", chosen), " can affect ", word("strong", text), ".");
+        else result.replaceChildren("Nothing here depends on ", word("b", chosen), ".");
+    }
+    new ResizeObserver(draw).observe(map);
+    draw();
+}
+
+// AnkiNick-Mon and Digital Lawyer Diary: one change and back again.
+{
+    const match = find("#match"), learn = match.querySelector("button");
+    learn.hidden = false;
+    learn.addEventListener("click", () => {
+        const ahead = learn.textContent === "Start again";
+        match.querySelector(".bar").style.setProperty("--n", ahead ? 11 : 13);
+        find("#cards").textContent = ahead ? "11 cards" : "13 cards";
+        match.querySelector("[role=status]").textContent = ahead ? "Mina leads by one card." : "You lead by one card and take the first turn.";
+        learn.textContent = ahead ? "Learn 2 more cards" : "Start again";
+    });
+
+    const diary = find("#diary"), move = diary.querySelector("button");
+    move.hidden = false;
+    move.addEventListener("click", () => {
+        const moved = diary.classList.toggle("moved");
+        diary.querySelector("[role=status]").textContent = moved
+            ? "Hearing moved to Thursday, 11 February. Tell the client."
+            : "Hearing on Monday, 8 February. Prepare case notes.";
+        move.textContent = moved ? "Move back to Monday" : "Move to Thursday";
+    });
+}
+
+// Ring DHT: node IDs are evenly spaced on a 5-bit ring. Each shortcut points
+// 4, 8 or 16 positions ahead, wrapping at the end of the ring.
+{
+    const slider = find("#key"), route = find("#route");
+    function shape(tag, attributes, label) {
+        const item = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [name, value] of Object.entries(attributes)) item.setAttribute(name, value);
+        if (label !== undefined) item.textContent = label;
+        route.append(item);
+    }
+    function point(id, radius = 105) {
+        const angle = id * Math.PI / 16;
+        return [160 + radius * Math.sin(angle), 145 - radius * Math.cos(angle)];
+    }
+    function lookup() {
+        const key = slider.valueAsNumber, path = [0];
+        let current = 0;
+        while (current < key) {
+            current += [16, 8, 4].find(step => current + step < key) || 4;
+            path.push(current % 32);
+        }
+        find("#position").value = key;
+        route.replaceChildren();
+        shape("circle", { cx: 160, cy: 145, r: 105, fill: "none", stroke: "var(--rule)", "stroke-width": 2 });
+        shape("polyline", { points: path.map(id => point(id).join(",")).join(" "), fill: "none", stroke: "var(--cobalt)", "stroke-width": 3 });
+        const [x, y] = point(key, 133);
+        shape("circle", { cx: x, cy: y, r: 6, fill: "var(--mark)", stroke: "var(--ink)", "stroke-width": 1.5 });
+        for (let id = 0; id < 32; id += 4) {
+            const [cx, cy] = point(id), used = path.includes(id);
+            shape("circle", { cx, cy, r: 19, fill: id === path.at(-1) ? "var(--cobalt)" : used ? "var(--green)" : "var(--tint)" });
+            shape("text", { x: cx, y: cy + 5, "text-anchor": "middle", fill: used ? "white" : "var(--ink)" }, id);
+        }
+        find("#hops").textContent = (path.length > 1 ? `Nodes ${path.slice(0, -1).join(", ")} then ${path.at(-1)}. ` : "") + `Stored at node ${path.at(-1)}.`;
+    }
+    slider.addEventListener("input", lookup);
+    find(".ring").hidden = false;
+    lookup();
+}
+
+// A link to a project such as #ring-dht opens its write-up.
+function reveal() {
+    const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target instanceof HTMLDetailsElement) target.open = true;
+}
+addEventListener("hashchange", reveal);
+reveal();
+
+// Screenshots open in a dialog. Without JavaScript they open as image files.
+const viewer = find("#viewer");
+if (viewer.showModal) {
+    const frame = viewer.querySelector(".frame");
+    for (const link of document.querySelectorAll(".screenshot")) {
+        link.setAttribute("aria-haspopup", "dialog");
+        link.addEventListener("click", event => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            const image = link.querySelector("img").cloneNode();
+            image.loading = "eager";
+            frame.replaceChildren(image);
+            viewer.showModal();
+            frame.scrollTo(0, 0);
+        });
+    }
+    viewer.addEventListener("click", event => { if (event.target === viewer) viewer.close(); });
+}
+
+const copy = find("#copy");
+if (navigator.clipboard?.writeText) {
+    copy.parentElement.hidden = false;
+    copy.setAttribute("aria-live", "polite");
+    copy.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText("zainnawaz755@gmail.com");
+            copy.textContent = "Copied";
+        } catch {
+            copy.textContent = "Couldn’t copy. Select the address above.";
+        }
+        setTimeout(() => { copy.textContent = "Copy address"; }, 2000);
+    });
+}

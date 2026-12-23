@@ -1,44 +1,48 @@
 # Zain Nawaz | Portfolio
 
-[Portfolio](https://zainnawaz22.github.io/) · [Résumé](https://zainnawaz22.github.io/resume.pdf)
+[Portfolio](https://zainnawaz22.github.io/) and [résumé](https://zainnawaz22.github.io/resume.pdf)
 
-A static GitHub Pages site. Open `index.html` directly or serve this folder with a static file server. No build, API key, or external font service is required.
+A static GitHub Pages site. Serve this folder with any static file server. There is no build step, API key, or external font service.
 
-## Updating the site
+## Design
 
-- **Content** lives in `index.html`. Each project is an article with a stable fragment ID. Keep IDs used by the résumé when renaming projects.
-- **Featured projects** have a visual preview and a short engineering write-up. The remaining projects use compact rows. Use a public product page, marketplace listing, or public code link when available. Label sign-in pages and use sample data in screenshots.
-- **Screenshots** live in `images/projects/`. The TradeMind AI screens use demo data. The CV Tailor, Codegraphify, and CloudVault previews use example inputs. The booking card is an illustration.
-- **Résumé**: `resume.pdf` comes from CV Tailor, my résumé generator. It is rendered from the saved profile with the five projects shown on this site (TradeMind AI, Umrah ERP, Codegraphify, CV Tailor, Anki-Mon) in their default framings, and with the phone number left out. To refresh it, re-render in CV Tailor with the same selection and replace the file. Check the links and selectable text before publishing.
-- **Social preview** uses `images/share.png`. Update this and the metadata if the headline or domain changes.
+The projects share one idea: software whose answers can be checked. The page borrows from security printing, the craft of making documents checkable.
 
-## Implementation
+- **Hero:** a sheet of engraved lines that bend around the name.
+- **Projects:** each main project has a small working version of its check beside real evidence, such as a report screenshot or the résumé itself.
+- **Saffron** (`--mark`) means "this value was checked". Do not use it for decoration.
+- **Type:** Special Gothic Expanded sets names and headings. Special Gothic sets everything else. Both are self-hosted Latin subsets under the SIL Open Font License, with licenses in `fonts/`.
 
-`styles/base.css` defines shared typography and colors. Page-specific layouts live in `styles/index.css` and `styles/projects.css`.
+## Files
 
-The site uses two self-hosted typefaces under the SIL Open Font License, with their licenses in `fonts/`. Piazzolla sets the name, headings, and case study text. Geologica sets the navigation, buttons, and short descriptions. Both files are subset to Latin characters, and Piazzolla's weights are limited to the ones the site uses.
-
-`scripts/main.js` adds the grid/list switch, project dialogs, ring lookup example, and email copy control. Each project dialog takes its colour, stack, and link from the project card. The project descriptions and native disclosures remain available without JavaScript.
+- `index.html` holds all the content. Keep the project IDs, because links may point to them.
+- `styles/site.css` has the shared styles, hero, experience, about, and contact sections. `styles/projects.css` has the project sections.
+- `scripts/hero.js` draws the hero. `scripts/projects.js` runs the project examples.
 
 ## Hero
 
-The hero is a full-screen WebGL 2 scene drawn by `scripts/landscape.js`: a golden-hour desert where the name stands as red sandstone letters with a white marble inlay band. Everything is raymarched in one fragment shader. The letters are extruded from a signed distance field of the typeset name, so they use Piazzolla Black and change if the text in `compose()` changes.
+The heading is real text. `scripts/hero.js` measures it, builds a distance field from it, and draws the lines and letters in one WebGL 2 fragment shader. Changing the name, its size, or the introduction needs no change to the script.
 
-- **Opening:** the letters rise out of the sand in reading order while the sun comes up from behind the ridge. The copy arrives after them.
-- **Pointer:** the sun follows the pointer, so its shadows sweep across the ground. On touch screens, tap the sky to move the sun or drag across the scene. Tap the ground to send a ripple through the sand.
-- **Scroll:** the camera climbs over the letters as the hero leaves the viewport.
-- **Layout:** wide screens show the name on one line in three-quarter view. Narrow screens stack it over two lines. The camera fits the name between the navigation and the copy, so short laptop screens shrink it instead of overlapping.
-- **Performance:** rendering stops when the hero is off screen, when the tab is hidden, or when a project dialog is open. The script lowers the internal resolution if frames take longer than about 26 ms.
-- **Fallback:** browsers without WebGL 2 show `images/hero.webp`. Regenerate it, and `images/share.png`, from a headless render whenever the scene changes.
+- It draws frames only during the opening, while the pointer moves, and while the page scrolls. It lowers its resolution if frames run long and settles at full resolution.
+- With reduced motion it draws one still frame.
+- Without WebGL 2, the heading shows as plain text on green.
 
-`scripts/motion.js` and `styles/motion.css` handle the entrance timing, pointer response, and project previews. The pause control saves the visitor's preference locally. With reduced motion, the scene renders its final frame without the opening, drift, or scroll flight, and the sun still follows the pointer.
+## Project examples
 
-Move across TradeMind to switch between screenshots. Codegraphify's animated paths are aligned to the class graph image, so update the SVG paths in `index.html` when replacing it.
+The examples are simulations that run in the browser with sample data. Each one follows a behaviour of the real project, so update both together.
+
+- **TradeMind AI** compares the number in the sentence with 0.86, the value in `images/projects/report.webp`. It ignores the word "below", because the real checker only compares numbers. If the screenshot changes, update the sentence, the stored value, and the `.mark` positions in `styles/projects.css`.
+- **Umrah ERP** records one payment for each request ID and refuses the same ID with a different amount.
+- **CV Tailor** marks skills on `images/projects/resume.webp`, which is page one of `resume.pdf`. When the PDF changes, render page one again at 1224 pixels wide and update the coordinates in `scripts/projects.js`.
+- **Codegraphify** uses the classes and arrows from `images/projects/graph.webp`.
+
+## Résumé
+
+`resume.pdf` comes from CV Tailor, my résumé generator. It is rendered from the saved profile with five projects (TradeMind AI, Umrah ERP, Codegraphify, CV Tailor, Anki-Mon) in their default framings, and with the phone number left out. To refresh it, re-render in CV Tailor with the same selection and replace the file.
 
 ## Before publishing
 
-1. Check both project layouts on desktop and mobile. Open project details using the keyboard and press Escape to return.
+1. Try each project example with a mouse, a keyboard, and a phone.
 2. Test the live links as a signed-out visitor. Keep private repositories and client data out of the published files.
-3. Check the résumé, section links, and project text with JavaScript disabled.
-4. Verify the routing demo wraps file positions 29 through 31 back to node 0.
-5. Check the motion preference after a reload, vertical touch scrolling over the hero, and the static fallback.
+3. Check the page with JavaScript disabled and with reduced motion.
+4. Regenerate `images/share.png` (1200 by 630) if the hero or headline changes.

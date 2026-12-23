@@ -5,8 +5,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f9f8f4",
-  "theme_color": "#f9f8f4",
+  "background_color": "#0a3833",
+  "theme_color": "#0a3833",
   "lang": "en",
   "icons": [
     { "src": "images/icon-192.png", "sizes": "192x192", "type": "image/png" },
@@ -14,7 +14,7 @@
     { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
   "shortcuts": [
-    { "name": "Selected projects", "url": "./#projects" },
+    { "name": "Projects", "url": "./#projects" },
     { "name": "Experience", "url": "./#experience" },
     { "name": "Résumé", "url": "./resume.pdf" }
   ]
