@@ -11,7 +11,9 @@ function verdict(node, word, reason, result = "") {
 // fact sheet, the stored decision must appear in capitals, and numbers in words,
 // other decisions, banned phrases and long text are refused. It never reads what
 // the words around a number say, which is what the two known limits show.
-const review = (() => {
+let rules;
+const review = text => (rules ||= checkerRules())(text);
+function checkerRules() {
     const LIMIT = 900, DATE = "2026-09-23", DECISION = "BUY", OTHERS = ["HOLD", "AVOID"];
     const BANNED = ["guarantee", "will rise", "will fall", "will beat", "will outperform", "target", "you should", "risk-free", "$"];
     const NUMBER = /-?\p{Nd}+(?:,\p{Nd}{3})*(?:\.\p{Nd}+)?%?/gu;
@@ -60,7 +62,7 @@ const review = (() => {
         for (const phrase of BANNED) if (lower.includes(phrase)) problems.push(`“${phrase}” is banned.`);
         return [...new Set(problems)];
     };
-})();
+}
 
 {
     const STORED = 0.86;
@@ -91,7 +93,8 @@ const review = (() => {
         const value = typed === "" ? NaN : Number(typed);
         const swapped = word.textContent === "above";
         const sentence = [...claim.childNodes].map(node => node.contains(amount) ? `${typed}%` : node.textContent).join("");
-        const wrong = review(sentence).length > 0;
+        // The sentence with its own number is known to pass, so loading the page builds no rules.
+        const wrong = value !== STORED && review(sentence).length > 0;
         amount.parentElement.classList.toggle("flagged", wrong && !Number.isNaN(value));
         word.setAttribute("aria-label", swapped ? "above, swap for below" : "below, swap for above");
         reset.toggleAttribute("data-idle", value === STORED && !swapped);
@@ -167,7 +170,7 @@ const review = (() => {
         button.addEventListener("click", () => { text.value = TEXTS[button.dataset.text]; check(); });
     }
     text.value = TEXTS.faithful;
-    check();
+    panel.addEventListener("toggle", check);
 }
 
 // Umrah ERP: one request ID records one payment, however often it is sent. The
@@ -176,6 +179,7 @@ const review = (() => {
     const ROWS = 4, AMOUNT = 450;
     const panel = find("#payments"), log = find("#log"), result = panel.querySelector(".verdict");
     const counts = { sent: 0, recorded: 0 }, paid = new Map();
+    let opening = true;
     panel.hidden = false;
 
     const latest = () => [...paid.keys()].at(-1);
@@ -184,6 +188,7 @@ const review = (() => {
     function count(name) {
         const node = find(`#${name}`);
         node.textContent = ++counts[name];
+        if (opening) return;
         node.closest("dl").dataset.digits = Math.min(3, String(counts.sent).length);
         node.classList.remove("bump");
         void node.offsetWidth;
@@ -214,7 +219,7 @@ const review = (() => {
     // Start with one payment and its retry.
     send(fresh(), AMOUNT);
     verdict(result, send(latest(), AMOUNT), "Same request ID.");
-    panel.querySelectorAll(".bump").forEach(node => node.classList.remove("bump"));
+    opening = false;
 }
 
 // CV Tailor: which named skills are on resume.pdf. Boxes are page-one positions
@@ -311,19 +316,24 @@ const review = (() => {
     const AFTER = "(?=[ \\t]*(?:$|[,;/|)•·.])|[ \\t]+(?:and|or|programming|developers?|engineers?|language|experience|services|backend)\\b)";
     // Lower-case "react" counts only alone on a line, or in a list beside a name already found.
     const alone = name => `(?<=^[ \\t]*(?:[-*•][ \\t]*)?)${name}(?=[ \\t]*$)|(?<=\\0[ \\t]*[,;/|][ \\t]*)${name}|${name}(?=[ \\t]*[,;/|][ \\t]*\\0)`;
-    const rules = [];
-    for (const [name, [, how = {}]] of [...Object.entries(RESUME), ...Object.entries(ABSENT)]) {
-        const any = how.any || (how.exact || how.list ? "" : name.replace(/[.+]/g, "\\$&").replace(/ /g, "\\s+"));
-        if (any) rules.push([name, `${START}(?:${any})${END}`, "giu"]);
-        if (how.exact) rules.push([name, `${START}(?:${how.exact})${END}`, "gu"]);
-        if (how.list) rules.push([name, `${BEFORE}${START}${how.list}${AFTER}`, "gmu"]);
-        if (how.loose) rules.push([name, `${START}(?:${alone(how.loose)})${END}`, "gmu", 1]);
+    let rules;
+    // Built on the first check, because most visits never paste a job post.
+    function build() {
+        rules = [];
+        for (const [name, [, how = {}]] of [...Object.entries(RESUME), ...Object.entries(ABSENT)]) {
+            const any = how.any || (how.exact || how.list ? "" : name.replace(/[.+]/g, "\\$&").replace(/ /g, "\\s+"));
+            if (any) rules.push([name, `${START}(?:${any})${END}`, "giu"]);
+            if (how.exact) rules.push([name, `${START}(?:${how.exact})${END}`, "gu"]);
+            if (how.list) rules.push([name, `${BEFORE}${START}${how.list}${AFTER}`, "gmu"]);
+            if (how.loose) rules.push([name, `${START}(?:${alone(how.loose)})${END}`, "gmu", 1]);
+        }
+        // Longer names go first and are blanked out, so "SQL Server" is not also "SQL".
+        rules.sort((a, b) => (a[3] || 0) - (b[3] || 0) || b[0].length - a[0].length);
+        for (const rule of rules) rule[1] = new RegExp(rule[1], rule[2]);
     }
-    // Longer names go first and are blanked out, so "SQL Server" is not also "SQL".
-    rules.sort((a, b) => (a[3] || 0) - (b[3] || 0) || b[0].length - a[0].length);
-    for (const rule of rules) rule[1] = new RegExp(rule[1], rule[2]);
 
     function names(text) {
+        if (!rules) build();
         const found = new Set();
         for (const [name, pattern] of rules) {
             text = text.replace(pattern, match => { found.add(name); return "\0".repeat(match.length); });
