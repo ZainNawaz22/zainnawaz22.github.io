@@ -501,7 +501,7 @@ const review = (() => {
         shape("circle", { cx: 160, cy: 145, r: 105, fill: "none", stroke: "var(--rule)", "stroke-width": 2 });
         shape("polyline", { points: path.map(id => point(id).join(",")).join(" "), fill: "none", stroke: "var(--cobalt)", "stroke-width": 3 });
         const [x, y] = point(key, 133);
-        shape("circle", { cx: x, cy: y, r: 6, fill: "var(--mark)", stroke: "var(--ink)", "stroke-width": 1.5 });
+        shape("circle", { cx: x, cy: y, r: 6, fill: "var(--ink)" });
         for (let id = 0; id < 32; id += 4) {
             const [cx, cy] = point(id), used = path.includes(id);
             shape("circle", { cx, cy, r: 19, fill: id === path.at(-1) ? "var(--cobalt)" : used ? "var(--green)" : "var(--tint)" });

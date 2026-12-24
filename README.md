@@ -10,13 +10,15 @@ The projects share one idea: software whose answers can be checked. The page bor
 
 - **Hero:** a sheet of engraved lines that bend around the name.
 - **Projects:** each main project has a small working version of its check beside real evidence, such as a report screenshot or the résumé itself.
-- **Saffron** (`--mark`) means "this value was checked". Do not use it for decoration.
+- **Saffron** (`--mark`) means "this value was checked". Do not use it for decoration, focus outlines, or plain markers.
 - **Type:** Special Gothic Expanded sets names and headings. Special Gothic sets everything else. Both are self-hosted Latin subsets under the SIL Open Font License, with licenses in `fonts/`.
 
 ## Files
 
 - `index.html` holds all the content. Keep the project IDs, because links may point to them.
 - `styles/site.css` has the shared styles, hero, ledger, experience, about, and contact sections. `styles/projects.css` has the project sections.
+- `404.html` uses paths from the root, because GitHub Pages serves it at any depth. `robots.txt` and `sitemap.xml` name the public address, so update them if it changes.
+- The structured data in `index.html` only repeats facts from the page or the résumé.
 - `scripts/hero.js` draws the hero. `scripts/projects.js` runs the project examples.
 
 ## Hero
