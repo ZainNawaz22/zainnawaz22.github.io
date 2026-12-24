@@ -99,11 +99,16 @@ summary:hover { text-decoration-thickness: 2px; }
 .options [aria-pressed="true"] { background: var(--ink); color: white; }
 .options [aria-pressed="true"]:hover { background: var(--ink); }
 .skills .verdict { margin-top: 1.25rem; }
+.job { margin-top: 1.5rem; }
+.job label { display: block; margin-bottom: .75rem; font-weight: 600; }
+#job-note { margin-block: .5rem 1rem; color: var(--body); }
+.found { margin-top: .75rem; }
+.found dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 0 1.5rem; padding-block: .6rem; border-top: 1px solid var(--rule); }
+.found dt { font-weight: 600; }
+.found > p { padding-top: .75rem; border-top: 1px solid var(--rule); color: var(--body); }
 .tailor details { margin-top: 1rem; }
 .tailor .study { grid-template-columns: 1fr 1fr; }
-/* The page slides under the next band until the write-up needs the room. */
-.sheet { position: relative; display: block; align-self: end; aspect-ratio: 612 / 600; overflow: hidden; background: white; box-shadow: 0 0 0 1px var(--rule), 0 2.5rem 4rem -2.5rem rgb(10 56 51 / .45); }
-.tailor:has(details[open]) .sheet { align-self: start; aspect-ratio: auto; }
+.sheet { position: relative; display: block; overflow: hidden; background: white; box-shadow: 0 0 0 1px var(--rule), 0 2.5rem 4rem -2.5rem rgb(10 56 51 / .45); }
 .sheet img { width: 100%; }
 .sheet .page { position: relative; display: block; }
 .sheet i { position: absolute; background: var(--mark); mix-blend-mode: multiply; transform-origin: left; }
@@ -178,6 +183,7 @@ summary:hover { text-decoration-thickness: 2px; }
     .umrah .wrap, .tailor, .graph .wrap { grid-template-columns: 1fr; }
     :is(.umrah, .graph) .tell, .payments, .classes .verdict { grid-area: auto; }
     .classes .verdict { margin-top: 1rem; }
+    .tailor { padding-bottom: clamp(4.5rem, 8vw, 8rem); }
     .tailor-copy { padding-bottom: 0; }
     .sheet { max-width: 38rem; }
     .study, .tailor .study, .more .study { grid-template-columns: 1fr; }
@@ -188,6 +194,7 @@ summary:hover { text-decoration-thickness: 2px; }
 @media (max-width: 760px) {
     .plate { width: 40rem; }
     .evidence { aspect-ratio: 1; }
+    .found dl div { grid-template-columns: 1fr; }
     .payments .button { flex: 1 1 100%; }
     .payments dd { font-size: 40vw; }
     .payments [data-digits="2"] dd { font-size: 27vw; line-height: 1.33; }

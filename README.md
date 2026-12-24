@@ -48,12 +48,23 @@ The examples are simulations that run in the browser with sample data. Each one 
   - Two mistakes still pass, as they do in the real checker: swapping "above" and "below", and swapping what two numbers refer to. The page shows "Missed" for the ones it recognises in this sample.
   - The facts are read from the `#facts` table, whose values come from `images/projects/report.webp`. The real sheet for one stock lists model outputs, such as agent weights, instead of a price. If the screenshot changes, update the sentence, the table, `STORED`, the sample texts, and the `.mark` positions in `styles/projects.css`.
 - **Umrah ERP** records one payment for each request ID and refuses the same ID with a different amount.
-- **CV Tailor** marks skills on `images/projects/resume.webp`, which is page one of `resume.pdf`. When the PDF changes, render page one again at 1224 pixels wide and update the coordinates in `scripts/projects.js`.
+- **CV Tailor** checks one skill, or a pasted job post, against two lists in `scripts/projects.js`. The pasted text is never stored or sent, and its spell checker is off because some browsers send text away to check it.
+  - `RESUME` holds the skills on page one of `resume.pdf`, plus Technical Skills on page two. Page-one skills are marked on `images/projects/resume.webp`. Page-two skills only say "page 2".
+  - `ABSENT` holds common technologies that are not on the résumé. Every other name is ignored, and the page says so.
+  - Names match whole, and longer names go first, so "SQL Server" is not also "SQL". Names that are ordinary words or letters, such as "Go", "R" and "React", need capitals or a list around them.
 - **Codegraphify** uses the classes and arrows from `images/projects/graph.webp`.
 
 ## Résumé
 
 `resume.pdf` comes from CV Tailor, my résumé generator. It is rendered from the saved profile with five projects (TradeMind AI, Umrah ERP, Codegraphify, CV Tailor, Anki-Mon) in their default framings, and with the phone number left out. To refresh it, re-render in CV Tailor with the same selection and replace the file.
+
+Then refresh the marks. Keep the tools outside this repo:
+
+1. Render page one as `images/projects/resume.webp`, 1224 pixels wide.
+2. Get the word positions with PyMuPDF (`python -m venv`, then `pip install pymupdf`). `page.get_text("words")` gives left, top, right, bottom and the word, in PDF points from the top left. Punctuation is attached to the word, so use `page.get_text("rawdict")` and join the character boxes when a name ends in a comma or bracket.
+3. In `RESUME`, give each skill one `[left, top, right, bottom]` box for every place it appears on page one, rounded to whole points. A name that wraps needs one box per line. Mark other spellings too, such as "MCP".
+4. Give a skill that is only under Technical Skills on page two an empty list. Move names between `RESUME` and `ABSENT` if the résumé gained or lost them.
+5. Paste a job post naming every page-one skill, and check the marks against the page by eye.
 
 ## Before publishing
 

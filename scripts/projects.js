@@ -195,31 +195,165 @@ const review = (() => {
     answer(450);
 }
 
-// CV Tailor: where each skill appears on page one of resume.pdf, in PDF points
-// from the top left (left, top, right, bottom). Update these with the PDF.
+// CV Tailor: which named skills are on resume.pdf. Boxes are page-one positions
+// in PDF points from the top left (left, top, right, bottom). An empty list means
+// the skill is only under Technical Skills on page two. Update these with the PDF.
 {
-    const MENTIONS = {
-        PySpark: [[328.2, 128.2, 362.1, 136.5], [446, 312.5, 479.9, 320.8]],
-        PostgreSQL: [[329.6, 139.2, 377.1, 147.5], [488.7, 495.6, 541.5, 503.8], [490.9, 516.5, 538.4, 524.8]],
-        "C++": [[246.2, 183, 266.2, 190.3], [137.6, 401.9, 157.6, 409.2]],
-        React: [[211.1, 139.4, 233.4, 145.8], [75.6, 172.3, 97.9, 178.7], [402, 495.7, 426.7, 502.1]]
+    // How a job post may write the name: "any" ignores case, "exact" does not, and
+    // "list" is for names that are also words or letters, so it needs a list around it.
+    const word = (name, any) => ({ any, exact: `${name}|${name.toUpperCase()}`, loose: name.toLowerCase() });
+    const RESUME = {
+        Python: [[[258, 127, 287, 136], [195, 182, 225, 191], [525, 390, 554, 399], [318, 495, 350, 504], [465, 619, 497, 628]]],
+        SQL: [[[234, 127, 252, 136], [527, 312, 546, 321]]],
+        pandas: [[[294, 127, 322, 136]]],
+        PySpark: [[[328, 127, 362, 136], [446, 312, 480, 321]]],
+        Spark: [[[501, 312, 524, 321]], word("Spark", "apache spark")],
+        "Spark SQL": [[[501, 312, 546, 321]]],
+        Excel: [[[371, 127, 393, 136]], { any: "(?:ms|microsoft) excel", exact: "Excel(?!\\s+(?:at|in an?)\\b)|EXCEL", loose: "excel" }],
+        "Power BI": [[[417, 127, 454, 136], [309, 360, 347, 369]], { any: "power\\s?bi" }],
+        Databricks: [[[231, 312, 275, 321], [251, 323, 295, 332]]],
+        TypeScript: [[[240, 138, 284, 147], [69, 401, 114, 410], [433, 495, 481, 504], [440, 516, 485, 525], [371, 619, 419, 628], [47, 744, 95, 753]]],
+        "C++": [[[246, 182, 267, 191], [137, 401, 158, 410]]],
+        React: [[[211, 138, 234, 147], [75, 171, 98, 180], [401, 495, 426, 504], [399, 516, 422, 525]], word("React", "react[. ]?js")],
+        "Next.js": [[[177, 138, 205, 147], [426, 619, 458, 628], [511, 640, 540, 649]], { any: "next[. ]?js" }],
+        FastAPI: [[[290, 138, 324, 147], [36, 171, 70, 180], [357, 495, 395, 504], [360, 516, 393, 525], [504, 619, 542, 628], [69, 651, 102, 660], [368, 675, 401, 684]]],
+        "TanStack Query": [[[61, 160, 126, 169], [257, 630, 329, 639], [219, 710, 285, 719]], { any: "(?:tanstack|react) query" }],
+        PWA: [[[252, 160, 274, 169], [352, 662, 374, 671]], { any: "pwas?|progressive web apps?" }],
+        SQLAlchemy: [[[107, 630, 165, 639]]],
+        Alembic: [[[316, 651, 349, 660]]],
+        PostgreSQL: [[[329, 138, 377, 147], [488, 495, 542, 504], [491, 516, 539, 525], [47, 630, 100, 639], [108, 651, 156, 660]], { any: "postgres(?:ql)?" }],
+        "Model Context Protocol": [[[432, 138, 529, 147], [536, 138, 557, 147], [545, 149, 566, 158], [292, 619, 317, 628], [172, 630, 196, 639], [183, 675, 280, 684], [287, 675, 308, 684], [446, 721, 468, 730]], { any: "model context protocol", exact: "MCP" }],
+        "OAuth 2.1": [[[87, 149, 130, 158], [203, 630, 250, 639], [426, 675, 468, 684]], { any: "oauth(?:\\s?2(?:\\.\\d)?)?" }],
+        RBAC: [[[485, 149, 512, 158], [477, 651, 504, 660], [207, 721, 233, 730]], { any: "rbac|role-based access control" }],
+        Clerk: [[[197, 506, 221, 515], [293, 607, 315, 616]], { any: "clerk(?:\\.js| auth(?:entication)?)" }],
+        "REST APIs": [[[203, 390, 251, 399]], { any: "rest(?:ful)?\\s+(?:apis?|services?)|restful", exact: "REST" }],
+        LLM: [[[174, 171, 194, 180], [159, 585, 179, 594], [146, 607, 166, 616]], { any: "llms?|large language models?" }],
+        PyTorch: [[[47, 506, 85, 515]]],
+        LightGBM: [[[91, 506, 139, 515], [222, 538, 265, 547]]],
+        FinBERT: [[[146, 506, 190, 515], [374, 538, 413, 547]]],
+        LSTM: [[[485, 527, 511, 536]], { any: "lstms?" }],
+        "Tree-sitter": [[[102, 744, 148, 753]]],
+        Qdrant: [[[155, 744, 187, 753]]],
+        "Google Gemini": [[[194, 744, 261, 753]], { any: "(?:google )?gemini" }],
+        OpenRouter: [[[268, 744, 321, 753]]],
+        Cytoscape: [[[328, 744, 373, 753]], { any: "cytoscape(?:\\.js)?" }],
+        Docker: [[[228, 506, 259, 515]]],
+        "CI/CD": [[[379, 607, 408, 616]], { any: "ci\\s?/\\s?cd" }],
+        Pytest: [[[437, 607, 462, 616]]],
+        Vitest: [[[523, 607, 548, 616], [380, 744, 407, 753]]],
+        "VS Code": [[[555, 171, 567, 180], [36, 182, 57, 191], [439, 733, 480, 742]], { any: "vs\\s?code|visual studio code" }],
+        JavaScript: [[], { any: "java\\s?script", exact: "JS" }],
+        HTML: [[]], CSS: [[]], Kotlin: [[]], "C#": [[]], LangChain: [[]], Pygame: [[]], SFML: [[]], Redis: [[]], SQLite: [[]],
+        Firebase: [[]], Git: [[]], GitHub: [[]], "GitHub Actions": [[]], Nginx: [[]], MLflow: [[]], DVC: [[]], "Android Studio": [[]],
+        "Assembly 8086": [[], { any: "assembly 8086|(?:8086|x86) assembly|assembly language" }],
+        "Tailwind CSS": [[], { any: "tailwind(?: css)?" }],
+        Vite: [[], word("Vite")],
+        PyQt: [[], { any: "pyqt" }],
+        Flutter: [[], word("Flutter")],
+        "Node.js": [[], { any: "node[. ]?js" }],
+        SDL2: [[], { any: "sdl2?" }],
+        "SQL Server": [[], { any: "(?:(?:ms|microsoft) )?sql server|mssql" }],
+        "Microsoft Azure": [[], { any: "(?:microsoft )?azure" }, "introductory coursework"],
+        "Delta Lake": [[], { any: "delta (?:lake|tables?)" }],
+        Caddy: [[], word("Caddy")],
+        WebSockets: [[], { any: "web\\s?sockets?" }],
+        "Agile Methodologies": [[], { any: "agile(?: methodolog(?:y|ies))?" }],
+        "Statistical Data Analysis": [[], { any: "statistical (?:data )?analysis" }],
     };
-    const panel = find("#skills"), sheet = find("#sheet .page"), result = panel.querySelector(".verdict");
-    const options = [...panel.querySelectorAll("[aria-pressed]")];
+    // Common technologies that are not on the résumé.
+    const ABSENT = {
+        Java: [], Haskell: [], PHP: [], Scala: [], Ruby: [], Angular: [], Svelte: [], Django: [], Laravel: [], GraphQL: [], MySQL: [], Cassandra: [],
+        Kafka: [], RabbitMQ: [], Airflow: [], Snowflake: [], BigQuery: [], Hadoop: [], Tableau: [], Looker: [], Terraform: [], Ansible: [], Jenkins: [], TensorFlow: [], dbt: [],
+        Go: [, { any: "golang", list: "Go" }],
+        R: [, { list: "R" }],
+        Rust: [, word("Rust")],
+        Swift: [, word("Swift")],
+        Flask: [, word("Flask")],
+        Express: [, { any: "express[. ]?js", list: "Express" }],
+        Vue: [, { any: "vue(?:[. ]?js)?" }],
+        ".NET": [, { any: "(?:asp)?\\.net(?: core)?" }],
+        "Ruby on Rails": [, { any: "(?:ruby on )?rails" }],
+        "Spring Boot": [, { any: "spring (?:boot|framework)" }],
+        "React Native": [],
+        MongoDB: [, { any: "mongo(?:db)?" }],
+        Elasticsearch: [, { any: "elastic\\s?search" }],
+        "Google Cloud": [, { any: "google cloud(?: platform)?|gcp" }],
+        Kubernetes: [, { any: "kubernetes|k8s" }],
+        "scikit-learn": [, { any: "scikit-?learn|sklearn" }],
+        AWS: [, { any: "aws|amazon web services" }, "though CloudVault, below, runs on it"],
+    };
+
+    // A name must stand alone. A version may follow it (C++17, HTML5), a web address may not.
+    const START = "(?<![\\p{L}\\p{N}_])", END = "(?!\\d*[\\p{L}_]|\\.(?:com|org|io|net|dev|ai)\\b)";
+    const BEFORE = "(?<=(?:^|[,;:/|(•·]|\\b(?:in|with|using|and|or|like|know))[ \\t]*(?:[-*][ \\t]+)?)";
+    const AFTER = "(?=[ \\t]*(?:$|[,;/|)•·.])|[ \\t]+(?:and|or|programming|developers?|engineers?|language|experience|services|backend)\\b)";
+    // Lower-case "react" counts only alone on a line, or in a list beside a name already found.
+    const alone = name => `(?<=^[ \\t]*(?:[-*•][ \\t]*)?)${name}(?=[ \\t]*$)|(?<=\\0[ \\t]*[,;/|][ \\t]*)${name}|${name}(?=[ \\t]*[,;/|][ \\t]*\\0)`;
+    const rules = [];
+    for (const [name, [, how = {}]] of [...Object.entries(RESUME), ...Object.entries(ABSENT)]) {
+        const any = how.any || (how.exact || how.list ? "" : name.replace(/[.+]/g, "\\$&").replace(/ /g, "\\s+"));
+        if (any) rules.push([name, `${START}(?:${any})${END}`, "giu"]);
+        if (how.exact) rules.push([name, `${START}(?:${how.exact})${END}`, "gu"]);
+        if (how.list) rules.push([name, `${BEFORE}${START}${how.list}${AFTER}`, "gmu"]);
+        if (how.loose) rules.push([name, `${START}(?:${alone(how.loose)})${END}`, "gmu", 1]);
+    }
+    // Longer names go first and are blanked out, so "SQL Server" is not also "SQL".
+    rules.sort((a, b) => (a[3] || 0) - (b[3] || 0) || b[0].length - a[0].length);
+    for (const rule of rules) rule[1] = new RegExp(rule[1], rule[2]);
+
+    function names(text) {
+        const found = new Set();
+        for (const [name, pattern] of rules) {
+            text = text.replace(pattern, match => { found.add(name); return "\0".repeat(match.length); });
+        }
+        return found;
+    }
+
+    const panel = find("#skills"), sheet = find("#sheet .page"), [answer, summary] = panel.querySelectorAll(".verdict");
+    const options = [...panel.querySelectorAll("[aria-pressed]")], job = find("#job"), found = panel.querySelector(".found");
     panel.hidden = false;
 
-    function ask(option) {
-        const name = option.textContent, places = MENTIONS[name] || [];
-        for (const each of options) each.setAttribute("aria-pressed", String(each === option));
-        sheet.querySelectorAll("i").forEach(mark => mark.remove());
-        places.forEach(([left, top, right, bottom], i) => {
-            const mark = document.createElement("i");
-            mark.style.cssText = `left:${(left - 2) / 6.12}%;top:${(top - 1.8) / 7.92}%;width:${(right - left + 4) / 6.12}%;height:${(bottom - top + 3.6) / 7.92}%;--i:${i}`;
-            sheet.append(mark);
-        });
-        if (places.length) verdict(result, "Allowed", "It’s in my profile.", "flag");
-        else verdict(result, "Refused", "It isn’t in my profile.", "miss");
+    function mark(places) {
+        sheet.querySelectorAll("i").forEach(old => old.remove());
+        // Marks multiply, so "Spark SQL" would darken under "Spark" and "SQL". Keep the outer one.
+        places = places.filter(a => !places.some(b => b !== a && a[1] === b[1] && b[0] <= a[0] && a[2] <= b[2]));
+        sheet.append(...places.map(([left, top, right, bottom], i) => {
+            const item = document.createElement("i");
+            item.style.cssText = `left:${(left - 1.7) / 6.12}%;top:${(top - .8) / 7.92}%;width:${(right - left + 3.4) / 6.12}%;height:${(bottom - top + 2.4) / 7.92}%;--i:${i * Math.min(1, 10 / places.length)}`;
+            return item;
+        }));
     }
+    function ask(option) {
+        const name = option.textContent;
+        for (const each of options) each.setAttribute("aria-pressed", String(each === option));
+        summary.replaceChildren();
+        found.hidden = true;
+        mark(RESUME[name]?.[0] || []);
+        if (RESUME[name]) verdict(answer, "Allowed", "It’s in my profile.", "flag");
+        else verdict(answer, "Refused", "It isn’t in my profile.", "miss");
+    }
+    function row(title, list, source) {
+        const text = list.map(name => source[name][2] ? `${name} (${source[name][2]})` : name).join(", ");
+        const item = document.createElement("div");
+        item.append(Object.assign(document.createElement("dt"), { textContent: title }), Object.assign(document.createElement("dd"), { textContent: text }));
+        return item;
+    }
+    find("#check-job").addEventListener("click", () => {
+        const all = names(job.value);
+        const allowed = Object.keys(RESUME).filter(name => all.has(name)), refused = Object.keys(ABSENT).filter(name => all.has(name));
+        const first = allowed.filter(name => RESUME[name][0].length), second = allowed.filter(name => !RESUME[name][0].length);
+        for (const each of options) each.setAttribute("aria-pressed", "false");
+        answer.replaceChildren();
+        mark(first.flatMap(name => RESUME[name][0]));
+        found.hidden = !all.size;
+        found.querySelector("dl").replaceChildren(
+            ...first.length ? [row("Allowed, page 1", first, RESUME)] : [],
+            ...second.length ? [row("Allowed, page 2", second, RESUME)] : [],
+            ...refused.length ? [row("Refused", refused, ABSENT)] : []);
+        if (!job.value.trim()) verdict(summary, "Waiting", "Paste a job post first.");
+        else if (!all.size) verdict(summary, "Nothing found", "No name on my two lists is in this text.");
+        else verdict(summary, "Checked", `${allowed.length} on my résumé, ${refused.length} not.`, "flag");
+    });
     for (const option of options) option.addEventListener("click", () => ask(option));
     ask(options[0]);
 }

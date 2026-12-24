@@ -190,6 +190,17 @@
                             <button type="button" aria-pressed="false">Haskell</button>
                         </div>
                         <p class="verdict" role="status"></p>
+                        <div class="job">
+                            <label for="job">Or paste a job post:</label>
+                            <textarea id="job" rows="5" autocomplete="off" spellcheck="false" aria-describedby="job-note"></textarea>
+                            <p id="job-note">The text stays in your browser.</p>
+                            <button type="button" class="button" id="check-job">Check this job</button>
+                            <p class="verdict" role="status"></p>
+                            <div class="found" hidden>
+                                <dl></dl>
+                                <p>Names outside my two short lists are ignored.</p>
+                            </div>
+                        </div>
                     </div>
                     <details>
                         <summary>How CV Tailor works</summary>
