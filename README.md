@@ -31,7 +31,12 @@ The heading is real text. `scripts/hero.js` measures it, builds a distance field
 
 The examples are simulations that run in the browser with sample data. Each one follows a behaviour of the real project, so update both together.
 
-- **TradeMind AI** compares the number in the sentence with 0.86, the value in `images/projects/report.webp`. It ignores the word "below", because the real checker only compares numbers. If the screenshot changes, update the sentence, the stored value, and the `.mark` positions in `styles/projects.css`.
+- **TradeMind AI** follows the rules of the real checker, both in the sentence and in "Write your own summary":
+  - A percentage must match a percentage on the fact sheet, and any other number must match a plain one. Facts are rounded to the decimals written, but a whole number only matches a whole-number fact. The stored date is skipped, and the size of a fall is accepted as well as the negative value.
+  - The stored decision must appear in capitals, and the other decision words are refused in capitals or title case.
+  - Numbers written in words, banned phrases (including `$`), empty text, and text over 900 characters are refused.
+  - Two mistakes still pass, as they do in the real checker: swapping "above" and "below", and swapping what two numbers refer to. The page shows "Missed" for the ones it recognises in this sample.
+  - The facts are read from the `#facts` table, whose values come from `images/projects/report.webp`. The real sheet for one stock lists model outputs, such as agent weights, instead of a price. If the screenshot changes, update the sentence, the table, `STORED`, the sample texts, and the `.mark` positions in `styles/projects.css`.
 - **Umrah ERP** records one payment for each request ID and refuses the same ID with a different amount.
 - **CV Tailor** marks skills on `images/projects/resume.webp`, which is page one of `resume.pdf`. When the PDF changes, render page one again at 1224 pixels wide and update the coordinates in `scripts/projects.js`.
 - **Codegraphify** uses the classes and arrows from `images/projects/graph.webp`.

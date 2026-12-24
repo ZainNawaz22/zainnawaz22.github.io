@@ -32,6 +32,7 @@ summary:hover { text-decoration-thickness: 2px; }
 .trademind details { grid-column: 1 / -1; margin-top: 1.75rem; }
 .claim { font-size: clamp(1.5rem, 2.35vw, 2.35rem); font-weight: 500; line-height: 1.34; letter-spacing: -.012em; }
 .claim :is(button, .amount) { border-bottom: 3px solid var(--cobalt); color: var(--cobalt); font-weight: 600; white-space: nowrap; }
+.claim .whole { white-space: nowrap; }
 .claim button:hover, .claim .amount:hover { background: #e6eafa; }
 .claim button:disabled { color: inherit; border-color: transparent; }
 .claim :disabled { opacity: 1; cursor: text; }
@@ -46,6 +47,22 @@ summary:hover { text-decoration-thickness: 2px; }
 .checker .verdict { margin-top: 1.25rem; }
 .reset { margin-top: .25rem; padding-block: .4rem; text-decoration: underline; text-underline-offset: .2em; }
 .reset[data-idle] { visibility: hidden; }
+
+.trademind details + details { margin-top: .25rem; }
+.own { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 4.5vw, 5rem); align-items: start; padding-block: 1.25rem 2rem; }
+.own :is(label, caption) { display: block; margin-bottom: .6rem; font-weight: 600; text-align: left; }
+.own .verdict { margin-top: 1.1rem; }
+.problems { margin-top: .6rem; overflow-wrap: anywhere; }
+.problems:empty { display: none; }
+.problems li { padding-block: .35rem; border-top: 1px solid var(--rule); }
+.swaps { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin-top: .75rem; }
+.swaps button { padding-block: .4rem; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.swaps button:hover { text-decoration-thickness: 2px; }
+#facts { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#facts caption { display: table-caption; }
+#facts :is(th, td) { padding: .45rem 0; border-top: 1px solid var(--rule); font-weight: 400; text-align: left; vertical-align: baseline; }
+#facts th { padding-right: 1rem; color: var(--body); }
+#facts td { font-weight: 550; }
 
 .evidence { overflow: hidden; border-radius: .35rem 0 0 .35rem; background: #0a0f16; aspect-ratio: 16 / 11.4; }
 .plate { position: relative; width: max(100%, 52rem); transform-origin: 0 0; }
@@ -155,7 +172,7 @@ summary:hover { text-decoration-thickness: 2px; }
 .frame img { width: 100%; min-width: 60rem; max-width: none; }
 
 @media (max-width: 900px) {
-    .trademind { grid-template-columns: 1fr; }
+    .trademind, .own { grid-template-columns: 1fr; }
     .trademind :is(.tell, .checker, .evidence) { grid-area: auto; }
     .trademind .evidence { margin-top: 1.25rem; }
     .umrah .wrap, .tailor, .graph .wrap { grid-template-columns: 1fr; }

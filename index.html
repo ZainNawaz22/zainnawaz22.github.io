@@ -73,8 +73,8 @@
                     <p class="stack">Python, PyTorch, FastAPI, React</p>
                 </div>
                 <div class="checker" id="checker">
-                    <p class="claim">Brindlewood Software closed at $392.60, <button type="button" id="word" disabled>below</button> its 50-day average, after falling <span class="amount"><input id="amount" type="text" inputmode="decimal" value="0.86" maxlength="5" autocomplete="off" aria-label="Percentage fall" disabled>%</span> on the day.</p>
-                    <p class="verdict" role="status"><strong>Passed</strong> <span>The number matches the report.</span></p>
+                    <p class="claim">Brindlewood Software is rated BUY. It closed at 392.60, <button type="button" id="word" disabled>below</button> its <span class="whole">50-day</span> average, after falling <span class="amount"><input id="amount" type="text" inputmode="decimal" value="0.86" maxlength="5" autocomplete="off" aria-label="Percentage fall" disabled>%</span> on the day.</p>
+                    <p class="verdict" role="status"><strong>Passed</strong> <span>The numbers and the decision match the report.</span></p>
                     <button type="button" class="reset" hidden>Undo changes</button>
                 </div>
                 <figure class="evidence" id="evidence" data-view="all">
@@ -84,6 +84,35 @@
                         <i class="mark average"></i>
                     </div>
                 </figure>
+                <details id="own" hidden>
+                    <summary>Write your own summary</summary>
+                    <div class="own">
+                        <div>
+                            <label for="summary">Your summary</label>
+                            <textarea id="summary" rows="6" spellcheck="false"></textarea>
+                            <p class="verdict" role="status"></p>
+                            <ul class="problems"></ul>
+                            <div class="swaps">
+                                <button type="button" data-text="direction">Swap “below” for “above”</button>
+                                <button type="button" data-text="roles">Swap two numbers</button>
+                                <button type="button" data-text="faithful">Start again</button>
+                            </div>
+                        </div>
+                        <table id="facts">
+                            <caption>Sample fact sheet</caption>
+                            <tbody>
+                                <tr><th scope="row">Company</th><td>Brindlewood Software Corp.</td></tr>
+                                <tr><th scope="row">Date</th><td>2026-09-23</td></tr>
+                                <tr><th scope="row">Decision</th><td>BUY</td></tr>
+                                <tr><th scope="row">Demo score</th><td>0.73</td></tr>
+                                <tr><th scope="row">Closing price</th><td>392.60</td></tr>
+                                <tr><th scope="row">Change on the day</th><td>−0.86%</td></tr>
+                                <tr><th scope="row">Against the 50-day average</th><td>Below</td></tr>
+                                <tr><th scope="row">Rule-based checks passed</th><td>20 of 30</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
                 <details>
                     <summary>How TradeMind works</summary>
                     <div class="study">
@@ -97,7 +126,7 @@
                         </div>
                         <div>
                             <h4>What the checker missed</h4>
-                            <p>In an offline test with 500 synthetic reports, the checker caught every invented percentage and accepted all 500 unchanged summaries. It missed every swap of “above” for “below”, because it only compares numbers.</p>
+                            <p>In an offline test with 500 synthetic reports, the checker accepted all 500 unchanged summaries. It caught every changed number, number written in words, wrong decision, banned phrase and over-long text. It missed every swap of “above” for “below” and every pair of swapped numbers, because it looks up each number without reading the words around it.</p>
                         </div>
                         <a class="screenshot" href="images/projects/market.webp"><img src="images/projects/market.webp" width="1600" height="814" loading="lazy" alt="TradeMind market map grouping stocks by sector"></a>
                     </div>

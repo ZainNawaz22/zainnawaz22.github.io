@@ -7,11 +7,65 @@ function verdict(node, word, reason, result = "") {
     node.replaceChildren(strong, " ", Object.assign(document.createElement("span"), { textContent: reason }));
 }
 
-// TradeMind: like the real checker, this compares numbers and nothing else.
+// TradeMind: the same rules as the real checker. Every number must be on the
+// fact sheet, the stored decision must appear in capitals, and numbers in words,
+// other decisions, banned phrases and long text are refused. It never reads what
+// the words around a number say, which is what the two known limits show.
+const review = (() => {
+    const LIMIT = 900, DATE = "2026-09-23", DECISION = "BUY", OTHERS = ["HOLD", "AVOID"];
+    const BANNED = ["guarantee", "will rise", "will fall", "will beat", "will outperform", "target", "you should", "risk-free", "$"];
+    const NUMBER = /-?\p{Nd}+(?:,\p{Nd}{3})*(?:\.\p{Nd}+)?%?/gu;
+    // "one", "first", "second" and "third" are allowed: a faithful summary needs them.
+    const TENS = "twen|thir|for|fif|six|seven|eigh|nine", TEENS = "thir|four|fif|six|seven|eigh|nine";
+    const WORDS = whole(`zero|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:${TEENS})teen|(?:${TENS})ty`
+        + `|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|(?:${TEENS})teenth|(?:${TENS})tieth|(?:hundred|thousand)th`
+        + "|tens|dozens?|(?:hundred|thousand|million|billion)s?|half|halves|halved|quarters?|twice"
+        + "|(?:double|triple|treble|quadruple)d?|percent|per\\s+cent|[a-z]*fold", "giu");
+
+    function whole(pattern, flags) {
+        return new RegExp(`(?<![\\p{L}\\p{N}_])(?:${pattern})(?![\\p{L}\\p{N}_])`, flags);
+    }
+    // A minus sign counts before a digit. An en dash does too, unless it joins a range.
+    function numbers(text) {
+        return text.replace(/−(?=\d)|(?<!\d)–(?=\d)/g, "-").replaceAll(DATE, " ").match(NUMBER) || [];
+    }
+    const size = token => Number(token.normalize("NFKC").replace(/[,%]/g, ""));
+
+    // The fact sheet is the table on the page, so the two cannot disagree. The
+    // size of a fall is allowed too: "fell 0.86%" is a faithful way to write −0.86%.
+    const facts = [...document.querySelectorAll("#facts tr:not(:first-child)")].flatMap(row => numbers(row.textContent));
+    const percents = facts.filter(fact => fact.endsWith("%")).map(size).flatMap(value => value < 0 ? [value, -value] : [value]);
+    const plain = facts.filter(fact => !fact.endsWith("%")).map(size);
+
+    function supported(token) {
+        const places = token.replace("%", "").split(".")[1]?.length || 0;
+        return (token.endsWith("%") ? percents : plain).some(value =>
+            places ? Number(value.toFixed(Math.min(places, 100))) === size(token) : Number.isInteger(value) && value === size(token));
+    }
+
+    // Returns every problem found. An empty list means the text passes.
+    return text => {
+        const body = text.trim(), lower = body.toLowerCase(), length = [...body].length, problems = [];
+        if (!body) problems.push("The summary is empty.");
+        if (length > LIMIT) problems.push(`It has ${length} characters. The limit is ${LIMIT}.`);
+        for (const token of numbers(body)) {
+            if (!supported(token)) problems.push(`${token} isn’t on the fact sheet.`);
+        }
+        for (const [word] of body.matchAll(WORDS)) problems.push(`“${word}” is written in words.`);
+        if (!whole(DECISION, "u").test(body)) problems.push(`The decision, ${DECISION}, is missing in capitals.`);
+        for (const other of OTHERS) {
+            const title = other[0] + other.slice(1).toLowerCase();
+            if (whole(`(?:${other}|${title})[Ss]?`, "u").test(body)) problems.push(`${other} isn’t the stored decision.`);
+        }
+        for (const phrase of BANNED) if (lower.includes(phrase)) problems.push(`“${phrase}” is banned.`);
+        return [...new Set(problems)];
+    };
+})();
+
 {
     const STORED = 0.86;
     const checker = find("#checker"), evidence = find("#evidence");
-    const amount = find("#amount"), word = find("#word");
+    const amount = find("#amount"), word = find("#word"), claim = checker.querySelector(".claim");
     const result = checker.querySelector(".verdict"), reset = checker.querySelector(".reset");
     const plate = evidence.querySelector(".plate");
     amount.disabled = word.disabled = false;
@@ -36,10 +90,11 @@ function verdict(node, word, reason, result = "") {
         const typed = amount.value.trim().replace(",", ".");
         const value = typed === "" ? NaN : Number(typed);
         const swapped = word.textContent === "above";
-        const wrong = value !== STORED;
+        const sentence = [...claim.childNodes].map(node => node.contains(amount) ? `${typed}%` : node.textContent).join("");
+        const wrong = review(sentence).length > 0;
         amount.parentElement.classList.toggle("flagged", wrong && !Number.isNaN(value));
         word.setAttribute("aria-label", swapped ? "above, swap for below" : "below, swap for above");
-        reset.toggleAttribute("data-idle", !wrong && !swapped);
+        reset.toggleAttribute("data-idle", value === STORED && !swapped);
         if (Number.isNaN(value)) {
             verdict(result, "Waiting", "Type a percentage.");
             look("all");
@@ -48,8 +103,11 @@ function verdict(node, word, reason, result = "") {
             verdict(result, "Caught", `The report says ${STORED}%.`, "flag");
             look("number");
         } else if (swapped) {
-            verdict(result, "Missed", "It only compares numbers.", "miss");
+            verdict(result, "Missed", "It checks the numbers, not the words around them.", "miss");
             look("average");
+        } else if (value !== STORED) {
+            verdict(result, "Passed", `${STORED} rounds to ${typed}.`);
+            look("number");
         } else {
             // The only instruction: what to try next.
             verdict(result, "Passed", caught ? "Now swap “below”." : "Now change the number.");
@@ -69,6 +127,46 @@ function verdict(node, word, reason, result = "") {
         check();
         amount.focus();
     });
+    check();
+}
+
+// Write your own: the same rules on free text, with the two mistakes they let through.
+{
+    const TEXTS = {
+        faithful: "On 2026-09-23, Brindlewood Software closed at 392.60, down 0.86% and below its 50-day average. It passes 20 of 30 rule-based checks and is rated BUY, with a demo score of 0.73.",
+    };
+    TEXTS.direction = TEXTS.faithful.replace("below", "above");
+    TEXTS.roles = TEXTS.faithful.replace("20 of 30", "30 of 20");
+    // The checker cannot see these. The page can, because it knows the sample.
+    const LIMITS = [
+        [/(?<!not )\babove (?:its|the) (?:50-day )?average/i, "The price is below the average. The checker doesn’t read direction."],
+        [/\b(?:rose|rising|gained|up)(?: by)? 0\.(?:86|9)%/i, "The price fell. The checker doesn’t read direction."],
+        [/\b30 (?:out )?of (?:the )?20\b/i, "It’s 20 of 30. Both numbers are on the sheet, so the swap gets through."],
+    ];
+    const SHOWN = 8;
+    const panel = find("#own"), text = find("#summary"), list = panel.querySelector(".problems");
+    const result = panel.querySelector(".verdict");
+    let timer, last;
+    panel.hidden = false;
+
+    function check() {
+        clearTimeout(timer);
+        if (text.value === last) return;
+        last = text.value;
+        const problems = review(last), limit = LIMITS.find(([pattern]) => pattern.test(last));
+        const items = problems.slice(0, SHOWN);
+        if (problems.length > SHOWN) items.push(`And ${problems.length - SHOWN} more.`);
+        list.replaceChildren(...items.map(item => Object.assign(document.createElement("li"), { textContent: item })));
+        if (problems.length) verdict(result, "Caught", problems.length === 1 ? "1 problem." : `${problems.length} problems.`, "flag");
+        else if (limit) verdict(result, "Missed", limit[1], "miss");
+        else verdict(result, "Passed", "The numbers and the decision match the sheet.");
+    }
+    // Wait for a pause, so a screen reader hears one result and not one per key.
+    text.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(check, 500); });
+    for (const button of panel.querySelectorAll("[data-text]")) {
+        button.addEventListener("click", () => { text.value = TEXTS[button.dataset.text]; check(); });
+    }
+    text.value = TEXTS.faithful;
     check();
 }
 
