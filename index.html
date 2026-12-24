@@ -146,9 +146,18 @@
                             <div><dt>Requests sent</dt><dd id="sent">2</dd></div>
                             <div><dt>Payments recorded</dt><dd id="recorded">1</dd></div>
                         </dl>
+                        <div class="log">
+                            <table>
+                                <caption>Latest requests, with sample IDs</caption>
+                                <thead><tr><th scope="col">Request ID</th><th scope="col">Amount</th><th scope="col">Outcome</th></tr></thead>
+                                <tbody id="log"></tbody>
+                            </table>
+                        </div>
                         <div class="controls">
                             <button type="button" class="button" id="pay">Retry payment of 450</button>
                             <button type="button" class="button quiet" id="pay-other">Reuse its ID for 520</button>
+                            <button type="button" class="button quiet" id="pay-pair">Send two at once</button>
+                            <button type="button" class="button quiet" id="pay-new">New payment</button>
                         </div>
                         <p class="verdict" role="status"></p>
                     </div>

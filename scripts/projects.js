@@ -170,29 +170,51 @@ const review = (() => {
     check();
 }
 
-// Umrah ERP: one request ID records one payment, however often it is sent.
+// Umrah ERP: one request ID records one payment, however often it is sent. The
+// same ID with the same amount returns that payment, and with another amount is refused.
 {
-    const panel = find("#payments"), sent = find("#sent");
-    const result = panel.querySelector(".verdict");
-    let requests = 2;
+    const ROWS = 4, AMOUNT = 450;
+    const panel = find("#payments"), log = find("#log"), result = panel.querySelector(".verdict");
+    const counts = { sent: 0, recorded: 0 }, paid = new Map();
     panel.hidden = false;
 
-    function answer(value) {
-        if (value === 450) verdict(result, "Already paid", "Same request ID.");
-        else verdict(result, "Conflict", "That ID already paid 450.", "flag");
+    const latest = () => [...paid.keys()].at(-1);
+    const fresh = () => `sample-${String(paid.size + 1).padStart(4, "0")}`;
+
+    function count(name) {
+        const node = find(`#${name}`);
+        node.textContent = ++counts[name];
+        node.closest("dl").dataset.digits = Math.min(3, String(counts.sent).length);
+        node.classList.remove("bump");
+        void node.offsetWidth;
+        node.classList.add("bump");
     }
-    function send(value) {
-        requests = Math.min(requests + 1, 99);
-        sent.textContent = requests;
-        sent.closest("dl").dataset.digits = String(requests).length;
-        sent.classList.remove("bump");
-        void sent.offsetWidth;
-        sent.classList.add("bump");
-        answer(value);
+    function send(id, amount) {
+        const outcome = !paid.has(id) ? "Recorded" : paid.get(id) === amount ? "Already paid" : "Conflict";
+        count("sent");
+        if (outcome === "Recorded") {
+            paid.set(id, amount);
+            count("recorded");
+        }
+        const row = document.createElement("tr");
+        row.append(...[id, amount, outcome].map(text => Object.assign(document.createElement("td"), { textContent: text })));
+        log.prepend(row);
+        while (log.rows.length > ROWS) log.lastChild.remove();
+        return outcome;
     }
-    find("#pay").addEventListener("click", () => send(450));
-    find("#pay-other").addEventListener("click", () => send(520));
-    answer(450);
+    find("#pay").addEventListener("click", () => verdict(result, send(latest(), AMOUNT), "Same request ID."));
+    find("#pay-other").addEventListener("click", () => verdict(result, send(latest(), 520), `That ID already paid ${AMOUNT}.`, "flag"));
+    find("#pay-new").addEventListener("click", () => verdict(result, send(fresh(), AMOUNT), "New request ID."));
+    find("#pay-pair").addEventListener("click", () => {
+        const id = fresh();
+        send(id, AMOUNT);
+        send(id, AMOUNT);
+        verdict(result, "Recorded", "Two requests with one ID made one payment.");
+    });
+    // Start with one payment and its retry.
+    send(fresh(), AMOUNT);
+    verdict(result, send(latest(), AMOUNT), "Same request ID.");
+    panel.querySelectorAll(".bump").forEach(node => node.classList.remove("bump"));
 }
 
 // CV Tailor: which named skills are on resume.pdf. Boxes are page-one positions

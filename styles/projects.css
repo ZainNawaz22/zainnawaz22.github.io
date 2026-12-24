@@ -76,13 +76,20 @@ summary:hover { text-decoration-thickness: 2px; }
 .umrah { background: var(--tint); }
 .umrah .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(2rem, 4vw, 4rem) clamp(2rem, 6vw, 7rem); padding-block: clamp(4.5rem, 8vw, 8rem); }
 .umrah h3 { grid-column: 1 / -1; }
-.umrah .tell { grid-area: 2 / 2; align-self: center; }
+.umrah .tell { grid-area: 2 / 2; }
 .payments { grid-area: 2 / 1; }
 .payments dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .payments dt { font-weight: 600; }
 .payments dd { font: 400 clamp(6.5rem, 17.5vw, 18rem)/.9 var(--display); letter-spacing: -.05em; margin-left: -.05em; font-variant-numeric: tabular-nums; }
 .payments [data-digits="2"] dd { font-size: clamp(4.4rem, 12.5vw, 13rem); line-height: 1.26; }
-.payments .controls { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.payments [data-digits="3"] dd { font-size: clamp(3rem, 8.5vw, 9rem); line-height: 1.85; }
+/* Tall enough for a full log, so the buttons never move. */
+.log { min-height: 15rem; margin-top: 1rem; }
+.log table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.log caption { padding-bottom: .5rem; color: var(--body); text-align: left; }
+.log :is(th, td) { height: 2.5rem; padding: 0 1rem 0 0; border-top: 1px solid var(--rule); text-align: left; }
+.log th { font-weight: 600; }
+.payments .controls { display: grid; grid-template-columns: repeat(2, max-content); gap: .75rem; margin-top: 1.5rem; }
 .payments .verdict { margin-top: 1.25rem; }
 .payments .verdict:not([data-result="flag"]) strong { background: white; }
 .umrah details { grid-column: 1 / -1; }
@@ -195,9 +202,10 @@ summary:hover { text-decoration-thickness: 2px; }
     .plate { width: 40rem; }
     .evidence { aspect-ratio: 1; }
     .found dl div { grid-template-columns: 1fr; }
-    .payments .button { flex: 1 1 100%; }
+    .payments .controls { grid-template-columns: 1fr; }
     .payments dd { font-size: 40vw; }
     .payments [data-digits="2"] dd { font-size: 27vw; line-height: 1.33; }
+    .payments [data-digits="3"] dd { font-size: 18vw; line-height: 2; }
     .map { height: 32rem; }
     .map button { left: var(--mx); top: var(--my); font-size: .95rem; padding: .7rem .75rem; }
 }
