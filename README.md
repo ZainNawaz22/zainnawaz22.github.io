@@ -16,7 +16,7 @@ The projects share one idea: software whose answers can be checked. The page bor
 ## Files
 
 - `index.html` holds all the content. Keep the project IDs, because links may point to them.
-- `styles/site.css` has the shared styles, hero, experience, about, and contact sections. `styles/projects.css` has the project sections.
+- `styles/site.css` has the shared styles, hero, ledger, experience, about, and contact sections. `styles/projects.css` has the project sections.
 - `scripts/hero.js` draws the hero. `scripts/projects.js` runs the project examples.
 
 ## Hero
@@ -26,6 +26,16 @@ The heading is real text. `scripts/hero.js` measures it, builds a distance field
 - It draws frames only during the opening, while the pointer moves, and while the page scrolls. It lowers its resolution if frames run long and settles at full resolution.
 - With reduced motion it draws one still frame.
 - Without WebGL 2, the heading shows as plain text on green.
+
+## Check my numbers
+
+The ledger after the projects lists the page's factual claims and how a stranger can check each one. Each claim has one of three states:
+
+- **Public** links to a page anyone can open. Only use it, and its saffron label, after opening the link and seeing the number there. Update the date each time you check. The Google Play count was last seen on 25 December 2026.
+- **Shown here** links to a demo or screenshot on this page.
+- **Ask me** covers private work, and names what can be shown in an interview.
+
+When a number on the page changes, change it here too.
 
 ## Project examples
 
