@@ -141,7 +141,27 @@
 
     let width, height, ratio, quality = 1;
 
-    function typeset(scale) {
+    // The heading's font, and where each word's baseline starts.
+    function measure() {
+        const style = getComputedStyle(words[0]);
+        const origin = hero.getBoundingClientRect();
+        // An empty inline block sits on the baseline.
+        const probes = words.map(word => {
+            const probe = document.createElement("i");
+            probe.style.cssText = "display:inline-block";
+            word.append(probe);
+            return probe;
+        });
+        const marks = words.map((word, i) => ({
+            text: word.textContent,
+            x: word.getBoundingClientRect().left - origin.left,
+            y: probes[i].getBoundingClientRect().bottom - origin.top
+        }));
+        for (const probe of probes) probe.remove();
+        return { marks, size: parseFloat(style.fontSize), font: `${style.fontSize} ${style.fontFamily}`, spacing: style.letterSpacing };
+    }
+
+    function typeset(heading, scale) {
         const sheet = document.createElement("canvas");
         sheet.width = Math.max(1, Math.round(width * scale));
         sheet.height = Math.max(1, Math.round(height * scale));
@@ -150,19 +170,9 @@
         pen.fillStyle = "black";
         pen.fillRect(0, 0, width, height);
         pen.fillStyle = "white";
-        const style = getComputedStyle(words[0]);
-        const origin = hero.getBoundingClientRect();
-        pen.font = `${style.fontSize} ${style.fontFamily}`;
-        pen.letterSpacing = style.letterSpacing;
-        for (const word of words) {
-            // An empty inline block sits on the baseline.
-            const probe = document.createElement("i");
-            probe.style.cssText = "display:inline-block";
-            word.append(probe);
-            const baseline = probe.getBoundingClientRect().bottom - origin.top;
-            probe.remove();
-            pen.fillText(word.textContent, word.getBoundingClientRect().left - origin.left, baseline);
-        }
+        pen.font = heading.font;
+        pen.letterSpacing = heading.spacing;
+        for (const { text, x, y } of heading.marks) pen.fillText(text, x, y);
         return sheet;
     }
 
@@ -172,7 +182,8 @@
         // Stay under about 2.6 million pixels, which older laptops can fill.
         ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (width * height)));
 
-        const low = typeset(Math.min(1, 760 / width));
+        const heading = measure();
+        const low = typeset(heading, Math.min(1, 760 / width));
         const { width: w, height: h } = low;
         const pixels = low.getContext("2d").getImageData(0, 0, w, h).data;
         const outside = new Float32Array(w * h), inside = new Float32Array(w * h);
@@ -189,11 +200,11 @@
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, field);
 
         gl.activeTexture(gl.TEXTURE1);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, typeset(ratio));
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, typeset(heading, ratio));
 
         const frame = hero.getBoundingClientRect(), box = intro.getBoundingClientRect();
         gl.uniform2f(at.size, width, height);
-        gl.uniform1f(at.type, parseFloat(getComputedStyle(words[0]).fontSize));
+        gl.uniform1f(at.type, heading.size);
         gl.uniform4f(at.window, box.left - frame.left + box.width / 2, box.top - frame.top + box.height / 2, box.width / 2, box.height / 2);
     }
 
