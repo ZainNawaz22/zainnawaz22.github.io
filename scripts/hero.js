@@ -8,8 +8,10 @@
     const intro = document.querySelector(".intro");
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     if (matchMedia("(forced-colors: active)").matches) return;
-    const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "low-power" });
+    const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "low-power" });
     if (!gl) return;
+
+    const REACH = .085;       // how far the letters press into the lines, as a share of their size
 
     const vertex = `#version 300 es
     void main() {
@@ -21,8 +23,8 @@
     uniform sampler2D field, letters;
     uniform vec2 size, pointer;
     uniform vec4 window;      // the clear area behind the introduction
-    uniform vec4 plate;       // the part of the hero the letters cover
-    uniform float ratio, type, press, touch, drift;
+    uniform vec4 plate, bed;  // the parts of the hero that the letters and the field cover
+    uniform float far, ratio, type, press, touch, drift;
     out vec4 colour;
 
     const vec3 PALE = vec3(.886, .937, .910);
@@ -30,7 +32,10 @@
     const vec3 PETROL = vec3(.020, .315, .335);
     const vec3 COBALT = vec3(.085, .215, .640);
 
-    float away(vec2 p) { return textureLod(field, p / size, 0.).r; }
+    float away(vec2 p) {
+        vec2 share = textureLod(field, (p - bed.xy) / bed.zw, 0.).rg;
+        return (share.r - share.g) * far;
+    }
     float box(vec2 p) {
         vec2 q = abs(p - window.xy) - window.zw;
         return length(max(q, 0.)) + min(max(q.x, q.y), 0.);
@@ -51,7 +56,7 @@
         float local = smoothstep(0., 1., (press * 1.4 - p.x / size.x) / .4);
 
         float d = away(p);
-        float reach = type * .085;
+        float reach = type * ${REACH};
         float relief = 1. - smoothstep(-.3 * reach, reach, d);
         float clear = box(p);
         float near = exp(-dot(p - pointer, p - pointer) / (unit * unit * .045)) * touch;
@@ -86,58 +91,107 @@
         colour = vec4(mix(ground, face, glyph), 1);
     }`;
 
-    const program = gl.createProgram();
-    for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
-        const shader = gl.createShader(type);
-        gl.shaderSource(shader, source);
-        gl.compileShader(shader);
-        gl.attachShader(program, shader);
+    // The rest of the hero's setup runs here too, in three small passes. The heading is
+    // drawn once, and "shrink" averages it down to the size each step needs.
+    const shrink = `#version 300 es
+    precision highp float;
+    uniform sampler2D image;
+    uniform vec4 map;         // where the first new pixel starts, and the old pixels in each
+    out vec4 share;
+    void main() {
+        vec2 low = map.xy + floor(gl_FragCoord.xy) * map.zw, high = low + map.zw;
+        ivec2 last = textureSize(image, 0) - 1;
+        float sum = 0.;
+        for (int y = int(floor(low.y)); float(y) < high.y; y++) for (int x = int(floor(low.x)); float(x) < high.x; x++) {
+            vec2 part = min(high, vec2(x, y) + 1.) - max(low, vec2(x, y));
+            sum += texelFetch(image, clamp(ivec2(x, y), ivec2(0), last), 0).r * part.x * part.y;
+        }
+        share = vec4(sum / (map.z * map.w));
+    }`;
+    // The distance field: the nearest ink up and down, then across. This is exact up to
+    // "far". Red is the distance to the letters, green the distance to the gaps inside
+    // and between them. A partly covered cell is up to half a cell away, so edges stay smooth.
+    const down = `#version 300 es
+    precision highp float;
+    uniform sampler2D image;
+    uniform float far;
+    out uvec2 squares;
+    void main() {
+        ivec2 at = ivec2(gl_FragCoord);
+        int last = textureSize(image, 0).y - 1;
+        vec2 best = vec2(far * far);
+        for (int y = max(at.y - int(far), 0); y <= min(at.y + int(far), last); y++) {
+            float ink = texelFetch(image, ivec2(at.x, y), 0).r, gap = float(y - at.y);
+            vec2 cover = vec2(ink, 1. - ink), edge = max(.5 - cover, 0.);
+            best = min(best, gap * gap + edge * edge + step(cover, vec2(0)) * 1e9);
+        }
+        squares = floatBitsToUint(best);
+    }`;
+    const across = `#version 300 es
+    precision highp float;
+    uniform highp usampler2D image;
+    uniform float far;
+    out vec4 share;
+    void main() {
+        ivec2 at = ivec2(gl_FragCoord);
+        int last = textureSize(image, 0).x - 1;
+        vec2 best = vec2(far * far);
+        for (int x = max(at.x - int(far), 0); x <= min(at.x + int(far), last); x++) {
+            float gap = float(x - at.x);
+            best = min(best, gap * gap + uintBitsToFloat(texelFetch(image, ivec2(x, at.y), 0).rg));
+        }
+        share = vec4(sqrt(best) / far, 0, 1);
+    }`;
+
+    function build(source) {
+        const program = gl.createProgram();
+        for (const [type, text] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, source]]) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, text);
+            gl.compileShader(shader);
+            gl.attachShader(program, shader);
+        }
+        gl.linkProgram(program);
+        return program;
     }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    const programs = [fragment, shrink, down, across].map(build);
+    for (const program of programs) {
+        if (gl.getProgramParameter(program, gl.LINK_STATUS)) continue;
         console.error(gl.getProgramInfoLog(program));
         return;
     }
-    gl.useProgram(program);
-    const at = Object.fromEntries(["field", "letters", "size", "pointer", "window", "plate", "ratio", "type", "press", "touch", "drift"]
-        .map(name => [name, gl.getUniformLocation(program, name)]));
+    // Where each program keeps its uniforms.
+    const [at, ...steps] = programs.map((program, i) => Object.fromEntries(
+        (i ? ["image", "map", "far"] : ["field", "letters", "size", "pointer", "window", "plate", "bed", "far", "ratio", "type", "press", "touch", "drift"])
+            .map(name => [name, gl.getUniformLocation(program, name)])));
 
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    for (const unit of [0, 1]) {
+    // One texture unit each. The last three only hold steps on the way to the first two.
+    const FIELD = 0, LETTERS = 1, SHEET = 2, INK = 3, SQUARES = 4;
+    const textures = [gl.LINEAR, gl.LINEAR, gl.NEAREST, gl.NEAREST, gl.NEAREST].map((filter, unit) => {
+        const texture = gl.createTexture();
         gl.activeTexture(gl.TEXTURE0 + unit);
-        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-        for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, key, gl.LINEAR);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, key, filter);
         for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE);
-    }
-    gl.uniform1i(at.field, 0);
-    gl.uniform1i(at.letters, 1);
+        return texture;
+    });
+    const target = gl.createFramebuffer();
+    gl.useProgram(programs[0]);
+    gl.uniform1i(at.field, FIELD);
+    gl.uniform1i(at.letters, LETTERS);
 
-    // Exact distance transform (Felzenszwalb and Huttenlocher), one axis at a time.
-    function spread(grid, w, h) {
-        const n = Math.max(w, h);
-        const row = new Float32Array(n), hull = new Int32Array(n), edge = new Float32Array(n + 1);
-        function pass(start, step, count) {
-            for (let i = 0; i < count; i++) row[i] = grid[start + i * step];
-            hull[0] = 0; edge[0] = -1e9; edge[1] = 1e9;
-            let k = 0;
-            for (let i = 1; i < count; i++) {
-                let cross;
-                do {
-                    const j = hull[k];
-                    cross = (row[i] + i * i - row[j] - j * j) / (2 * (i - j));
-                } while (cross <= edge[k] && --k > -1);
-                hull[++k] = i; edge[k] = cross; edge[k + 1] = 1e9;
-            }
-            k = 0;
-            for (let i = 0; i < count; i++) {
-                while (edge[k + 1] < i) k++;
-                const gap = i - hull[k];
-                grid[start + i * step] = gap * gap + row[hull[k]];
-            }
-        }
-        for (let x = 0; x < w; x++) pass(x, w, h);
-        for (let y = 0; y < h; y++) pass(y * w, 1, w);
-        return grid;
+    // Runs one step from a texture into another of the given size.
+    function run(step, from, to, { w, h }, format, far, map = [0, 0, 1, 1]) {
+        gl.activeTexture(gl.TEXTURE0 + to);
+        gl.texImage2D(gl.TEXTURE_2D, 0, format[0], w, h, 0, format[1], format[2], null);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, textures[to], 0);
+        gl.viewport(0, 0, w, h);
+        gl.useProgram(programs[step]);
+        const { image, ...rest } = steps[step - 1];
+        gl.uniform1i(image, from);
+        gl.uniform1f(rest.far, far);
+        gl.uniform4f(rest.map, ...map);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
     let width, height, ratio, quality = 1;
@@ -171,37 +225,31 @@
         return Object.assign(heading, { left, top, right: -right, bottom: -bottom });
     }
 
-    function typeset(heading, scale) {
-        const sheet = document.createElement("canvas");
-        sheet.width = Math.max(1, Math.round(width * scale));
-        sheet.height = Math.max(1, Math.round(height * scale));
-        const pen = sheet.getContext("2d");
-        pen.scale(sheet.width / width, sheet.height / height);
-        pen.fillStyle = "black";
-        pen.fillRect(0, 0, width, height);
-        pen.fillStyle = "white";
-        pen.font = heading.font;
-        pen.letterSpacing = heading.spacing;
-        for (const { text, x, y } of heading.marks) pen.fillText(text, x, y);
-        return sheet;
-    }
-
-    // The heading in white on black, cropped to its ink and a margin. The crop is the
-    // left, top, width and height in page pixels.
-    function print(heading, across, down, margin) {
-        const sheet = document.createElement("canvas");
+    // The whole pixels that cover the heading and a margin, at the given scale.
+    function crop(heading, across, down, margin) {
         const left = Math.floor((heading.left - margin) * across), top = Math.floor((heading.top - margin) * down);
-        sheet.width = Math.ceil((heading.right + margin) * across) - left;
-        sheet.height = Math.ceil((heading.bottom + margin) * down) - top;
+        return {
+            left, top, across, down,
+            w: Math.ceil((heading.right + margin) * across) - left,
+            h: Math.ceil((heading.bottom + margin) * down) - top
+        };
+    }
+    const place = ({ left, top, w, h, across, down }) => [left / across, top / down, w / across, h / down];
+
+    // The heading in white on black.
+    function print(heading, { left, top, w, h, across, down }) {
+        const sheet = document.createElement("canvas");
+        sheet.width = w;
+        sheet.height = h;
         const pen = sheet.getContext("2d");
         pen.fillStyle = "black";
-        pen.fillRect(0, 0, sheet.width, sheet.height);
+        pen.fillRect(0, 0, w, h);
         pen.setTransform(across, 0, 0, down, -left, -top);
         pen.fillStyle = "white";
         pen.font = heading.font;
         pen.letterSpacing = heading.spacing;
         for (const { text, x, y } of heading.marks) pen.fillText(text, x, y);
-        return { sheet, crop: [left / across, top / down, sheet.width / across, sheet.height / down] };
+        return sheet;
     }
 
     function layout() {
@@ -211,27 +259,34 @@
         ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (width * height)));
 
         const heading = measure();
-        const low = typeset(heading, Math.min(1, 760 / width));
-        const { width: w, height: h } = low;
-        const pixels = low.getContext("2d").getImageData(0, 0, w, h).data;
-        const outside = new Float32Array(w * h), inside = new Float32Array(w * h);
-        for (let i = 0; i < outside.length; i++) {
-            const a = pixels[i * 4] / 255;
-            outside[i] = a === 1 ? 0 : a === 0 ? 1e9 : Math.max(0, .5 - a) ** 2;
-            inside[i] = a === 0 ? 0 : a === 1 ? 1e9 : Math.max(0, a - .5) ** 2;
-        }
-        spread(outside, w, h);
-        spread(inside, w, h);
-        const toPage = width / w;
-        const field = outside.map((value, i) => (Math.sqrt(value) - Math.sqrt(inside[i])) * toPage);
-        gl.activeTexture(gl.TEXTURE0);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, field);
+        const sharp = crop(heading, Math.round(width * ratio) / width, Math.round(height * ratio) / height, 2);
+        // Chrome draws type above 324 pixels from its outlines. Below that it first makes
+        // a mask of each letter, which takes several times longer.
+        const scale = 340 / heading.size;
+        const sheet = scale > ratio ? crop(heading, scale, scale, 2) : sharp;
+        gl.activeTexture(gl.TEXTURE0 + SHEET);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, print(heading, sheet));
 
-        gl.activeTexture(gl.TEXTURE1);
-        const { sheet, crop } = print(heading, Math.round(width * ratio) / width, Math.round(height * ratio) / height, 2);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, sheet);
-        gl.uniform4f(at.plate, ...crop);
+        // The lines bend up to 1.15 of a reach from the letters, and the slope looks two
+        // pixels further. Past that, every distance is only "far", so the field ends there.
+        const cell = Math.max(1, width / 760), far = (heading.size * REACH * 1.15 + 2) / cell + 2;
+        const grid = crop(heading, Math.round(width / cell) / width, Math.round(height / cell) / height, far * cell);
+        const ONE = [gl.R8, gl.RED, gl.UNSIGNED_BYTE];
+        const onto = ({ left, top, across, down }) => {
+            const x = sheet.across / across, y = sheet.down / down;
+            return [left * x - sheet.left, top * y - sheet.top, x, y];
+        };
+        gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+        run(1, SHEET, LETTERS, sharp, ONE, 0, onto(sharp));
+        run(1, SHEET, INK, grid, ONE, 0, onto(grid));
+        run(2, INK, SQUARES, grid, [gl.RG32UI, gl.RG_INTEGER, gl.UNSIGNED_INT], far);
+        run(3, SQUARES, FIELD, grid, [gl.RGB10_A2, gl.RGBA, gl.UNSIGNED_INT_2_10_10_10_REV], far);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
+        gl.useProgram(programs[0]);
+        gl.uniform4f(at.plate, ...place(sharp));
+        gl.uniform4f(at.bed, ...place(grid));
+        gl.uniform1f(at.far, far * cell);
         const frame = hero.getBoundingClientRect(), box = intro.getBoundingClientRect();
         gl.uniform2f(at.size, width, height);
         gl.uniform1f(at.type, heading.size);
@@ -247,8 +302,8 @@
         if (canvas.width !== w || canvas.height !== h) {
             canvas.width = w;
             canvas.height = h;
-            gl.viewport(0, 0, w, h);
         }
+        gl.viewport(0, 0, w, h);
         gl.uniform1f(at.ratio, w / width);
         gl.uniform1f(at.press, state.press);
         gl.uniform1f(at.touch, state.touch);
