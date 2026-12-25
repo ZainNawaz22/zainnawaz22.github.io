@@ -11,7 +11,7 @@ The projects share one idea: software whose answers can be checked. The page bor
 - **Hero:** a sheet of engraved lines that bend around the name.
 - **Projects:** each main project has a small working version of its check beside real evidence, such as a report screenshot or the résumé itself.
 - **Saffron** (`--mark`) means "this value was checked". Do not use it for decoration, focus outlines, or plain markers.
-- **Type:** Special Gothic Expanded sets names and headings. Special Gothic sets everything else. Both are self-hosted Latin subsets under the SIL Open Font License, with licenses in `fonts/`.
+- **Type:** Special Gothic Expanded sets names and headings. Special Gothic sets everything else. Both are self-hosted Latin subsets under the SIL Open Font License, with licenses in `fonts/`. Special Gothic has weights 400 to 700 at normal width only. The "Fallback" fonts in `site.css` are system fonts stretched to match, so update their numbers if a font changes.
 
 ## Files
 
@@ -23,11 +23,13 @@ The projects share one idea: software whose answers can be checked. The page bor
 
 ## Hero
 
-The heading is real text. `scripts/hero.js` measures it, builds a distance field from it, and draws the lines and letters in one WebGL 2 fragment shader. Changing the name, its size, or the introduction needs no change to the script.
+The heading is real text. `scripts/hero.js` measures it, prints it once on a canvas, and builds a distance field from it in three short WebGL 2 passes. One fragment shader then draws the lines and letters. Changing the name, its size, or the introduction needs no change to the script.
 
-- It draws frames only during the opening, while the pointer moves, and while the page scrolls. It lowers its resolution if frames run long and settles at full resolution.
+- It starts after the page's first frame, and compiles its shaders while the rest of the page loads.
+- It opens looking like the plain heading, so the name can always be read, and the engraved lines roll in from the left. The shader's `PLAIN` and `PALE` are `--green` and `--pale` in `site.css`, so change them together.
+- It draws frames only during the opening, while the pointer moves, and while the page scrolls. It lowers its resolution if frames run long, raises it again once they are steady, and settles at full resolution.
 - With reduced motion it draws one still frame.
-- Without WebGL 2, the heading shows as plain text on green.
+- Without WebGL 2, or if the browser takes it away, the heading shows as plain text on green.
 
 ## Check my numbers
 
@@ -62,7 +64,7 @@ The examples are simulations that run in the browser with sample data. Each one 
 
 Then refresh the marks. Keep the tools outside this repo:
 
-1. Render page one as `images/projects/resume.webp`, 1224 pixels wide.
+1. Render page one as `images/projects/resume.webp`, 1224 pixels wide. Save it as lossless WebP in 64 greys, which is smaller and sharper than lossy.
 2. Get the word positions with PyMuPDF (`python -m venv`, then `pip install pymupdf`). `page.get_text("words")` gives left, top, right, bottom and the word, in PDF points from the top left. Punctuation is attached to the word, so use `page.get_text("rawdict")` and join the character boxes when a name ends in a comma or bracket.
 3. In `RESUME`, give each skill one `[left, top, right, bottom]` box for every place it appears on page one, rounded to whole points. A name that wraps needs one box per line. Mark other spellings too, such as "MCP".
 4. Give a skill that is only under Technical Skills on page two an empty list. Move names between `RESUME` and `ABSENT` if the résumé gained or lost them.
