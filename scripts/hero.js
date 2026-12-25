@@ -163,7 +163,7 @@
         share = vec4(sqrt(best) / far, 0, 1);
     }`;
 
-    function build(source) {
+    function link(source) {
         const program = gl.createProgram();
         for (const [type, text] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, source]]) {
             const shader = gl.createShader(type);
@@ -174,7 +174,7 @@
         gl.linkProgram(program);
         return program;
     }
-    const programs = [fragment, shrink, down, across].map(build);
+    const programs = [fragment, shrink, down, across].map(link);
 
     // The browser compiles these off the main thread, as long as nothing asks how it went
     // before it is done.
@@ -222,7 +222,7 @@
         gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
-    let clearing, quality = 1;
+    let engraved, clearing, quality = 1;
 
     // The middle and half the size of an element, from the hero's corner.
     function around(element) {
@@ -286,9 +286,8 @@
         return sheet;
     }
 
-    function layout() {
-        resize();
-        const heading = measure();
+    // Prints the heading and turns it into the letters and the field.
+    function engrave(heading) {
         const sharp = crop(heading, Math.round(width * ratio) / width, Math.round(height * ratio) / height, 2);
         // Chrome draws type above 324 pixels from its outlines. Below that it first makes
         // a mask of each letter, which takes several times longer.
@@ -317,9 +316,17 @@
         gl.uniform4f(at.plate, ...place(sharp));
         gl.uniform4f(at.bed, ...place(grid));
         gl.uniform1f(at.far, far * cell);
+        gl.uniform1f(at.type, heading.size);
+    }
+
+    function layout() {
+        resize();
+        // Many changes of height leave the heading as it was.
+        const heading = measure(), key = JSON.stringify([heading, width, ratio]);
+        if (key !== engraved) engrave(heading);
+        engraved = key;
         clearing = around(intro);
         gl.uniform2f(at.size, width, height);
-        gl.uniform1f(at.type, heading.size);
         gl.uniform4f(at.window, ...clearing);
     }
 
