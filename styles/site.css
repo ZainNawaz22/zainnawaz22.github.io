@@ -10,6 +10,43 @@
     font-weight: 400 700;
     font-display: swap;
 }
+/* System fonts stretched to the same widths and heights, so little moves when the
+   real ones arrive. */
+@font-face {
+    font-family: "Expanded Fallback";
+    src: local("Arial Black");
+    size-adjust: 107.5%;
+    ascent-override: 93.5%;
+    descent-override: 27.4%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "Gothic Fallback";
+    src: local("Arial"), local("Roboto");
+    font-weight: 400;
+    size-adjust: 94.4%;
+    ascent-override: 106.4%;
+    descent-override: 31.2%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "Gothic Fallback";
+    src: local("Arial"), local("Roboto");
+    font-weight: 500;
+    size-adjust: 97.7%;
+    ascent-override: 102.9%;
+    descent-override: 30.2%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "Gothic Fallback";
+    src: local("Arial Bold"), local("Roboto Bold");
+    font-weight: 550 700;
+    size-adjust: 92.7%;
+    ascent-override: 108.4%;
+    descent-override: 31.8%;
+    line-gap-override: 0%;
+}
 
 :root {
     --green: #0a3833;
@@ -21,8 +58,8 @@
     --cobalt: #2443c0;
     /* Saffron always means "this value was checked". Nothing else uses it. */
     --mark: #ffc83d;
-    --display: "Special Gothic Expanded", "Arial Black", sans-serif;
-    --text: "Special Gothic", "Helvetica Neue", Arial, sans-serif;
+    --display: "Special Gothic Expanded", "Expanded Fallback", "Arial Black", sans-serif;
+    --text: "Special Gothic", "Gothic Fallback", "Helvetica Neue", Arial, sans-serif;
     --gutter: clamp(1.25rem, 4.4vw, 4.5rem);
     --ease: cubic-bezier(.2, .8, .2, 1);
     color-scheme: light;

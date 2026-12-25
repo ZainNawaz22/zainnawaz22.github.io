@@ -190,7 +190,8 @@
     // before it is done.
     const parallel = gl.getExtension("KHR_parallel_shader_compile");
     const compiled = () => !parallel || programs.every(program => gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR));
-    await document.fonts.load(`100px ${getComputedStyle(words[0]).fontFamily}`, "Zain Nawaz").catch(() => {});
+    // Only the first family: a fallback this device lacks would end the wait early.
+    await document.fonts.load(`100px ${getComputedStyle(words[0]).fontFamily.split(",")[0]}`, "Zain Nawaz").catch(() => {});
     // The frames spent waiting also show how often this display draws. A power saver may
     // hold it to 30 a second, and drawing less would not make that any faster.
     const gaps = [];
