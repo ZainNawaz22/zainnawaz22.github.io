@@ -92,12 +92,14 @@
         vec3 ink = mix(GREEN, PETROL, smoothstep(.25, 1.1, p.x / size.x + .12 * sin(q.y * 3.)));
         ink = mix(ink, COBALT, near * .8);
 
-        // Light the slope of the letters.
-        vec2 e = vec2(2., 0);
-        vec2 slope = vec2(away(p + e) - away(p - e), away(p + e.yx) - away(p - e.yx)) / 4.;
-        vec2 lamp = normalize(vec2(-.6, -.8) + (pointer / size - .5) * touch * 1.6);
-        float rim = (1. - smoothstep(0., reach * 1.15, d)) * step(0., d) * local;
-        float lit = dot(slope, lamp) * rim;
+        // Light the slope of the letters. Elsewhere it would only be multiplied by zero.
+        float lit = 0.;
+        if (d >= 0. && d <= reach * 1.15) {
+            vec2 e = vec2(2., 0);
+            vec2 slope = vec2(away(p + e) - away(p - e), away(p + e.yx) - away(p - e.yx)) / 4.;
+            vec2 lamp = normalize(vec2(-.6, -.8) + (pointer / size - .5) * touch * 1.6);
+            lit = dot(slope, lamp) * (1. - smoothstep(0., reach * 1.15, d)) * local;
+        }
         ink *= 1. - .62 * max(-lit, 0.);
         ink += vec3(.02, .10, .10) * max(lit, 0.);
 
