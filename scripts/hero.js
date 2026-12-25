@@ -250,7 +250,7 @@
         return [box.left - frame.left + box.width / 2, box.top - frame.top + box.height / 2, box.width / 2, box.height / 2];
     }
 
-    // The heading's font, where each word's baseline starts, and the box its ink fills.
+    // The heading's font, where each piece of text starts, and the box its ink fills.
     function measure() {
         const style = getComputedStyle(words[0]);
         const origin = hero.getBoundingClientRect();
@@ -261,11 +261,18 @@
             word.append(probe);
             return probe;
         });
-        const marks = words.map((word, i) => ({
-            text: word.textContent,
-            x: word.getBoundingClientRect().left - origin.left,
-            y: probes[i].getBoundingClientRect().bottom - origin.top
-        }));
+        // Safari before 18.4 can't space letters on a canvas, so there each one is placed
+        // where the page has it.
+        const spaced = "letterSpacing" in CanvasRenderingContext2D.prototype, range = new Range();
+        const marks = words.flatMap((word, i) => {
+            const y = probes[i].getBoundingClientRect().bottom - origin.top;
+            let end = 0;
+            return (spaced ? [word.textContent] : [...word.textContent]).map(text => {
+                range.setStart(word.firstChild, end);
+                range.setEnd(word.firstChild, end += text.length);
+                return { text, x: range.getBoundingClientRect().left - origin.left, y };
+            });
+        });
         for (const probe of probes) probe.remove();
         const heading = { marks, size: parseFloat(style.fontSize), font: `${style.fontSize} ${style.fontFamily}`, spacing: style.letterSpacing };
         const pen = document.createElement("canvas").getContext("2d");
