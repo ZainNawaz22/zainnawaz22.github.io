@@ -31,6 +31,13 @@
     const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "low-power" });
     if (!gl) return;
 
+    // If the GPU goes away, show the plain heading again and stop for good.
+    const lost = new AbortController(), { signal } = lost;
+    canvas.addEventListener("webglcontextlost", () => {
+        document.documentElement.classList.remove("live");
+        lost.abort();
+    });
+
     const REACH = .085;       // how far the letters press into the lines, as a share of their size
 
     const vertex = `#version 300 es
@@ -194,6 +201,7 @@
     } while (gaps.length < 5 || !compiled());
     let beat = Math.min(34, gaps.sort((a, b) => a - b)[gaps.length >> 1]);
 
+    if (signal.aborted) return;
     for (const program of programs) {
         if (gl.getProgramParameter(program, gl.LINK_STATUS)) continue;
         console.error(gl.getProgramInfoLog(program));
@@ -416,10 +424,11 @@
     });
     // The introduction also changes on its own, when its font arrives.
     for (const element of [hero, intro]) sizes.observe(element);
-    new IntersectionObserver(([entry]) => {
+    const sight = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         if (visible) wake();
-    }).observe(hero);
+    });
+    sight.observe(hero);
 
     hero.addEventListener("pointermove", event => {
         if (calm.matches) return;
@@ -430,22 +439,25 @@
         if (state.touch < .02) { state.x = goal.x; state.y = goal.y; }
         goal.touch = 1;
         wake();
-    });
+    }, { signal });
     for (const name of ["pointerleave", "pointercancel"]) {
-        hero.addEventListener(name, () => { goal.touch = 0; wake(); });
+        hero.addEventListener(name, () => { goal.touch = 0; wake(); }, { signal });
     }
     addEventListener("scroll", () => {
         if (calm.matches || !visible) return;
         goal.drift = scrollY * .22;
         wake();
-    }, { passive: true });
+    }, { passive: true, signal });
     calm.addEventListener("change", () => {
         Object.assign(goal, { touch: 0, drift: 0 });
         state.press = 1;
         wake();
-    });
-    canvas.addEventListener("webglcontextlost", () => {
-        document.documentElement.classList.remove("live");
-        visible = false;
+    }, { signal });
+    signal.addEventListener("abort", () => {
+        cancelAnimationFrame(queued);
+        clearTimeout(settling);
+        clearTimeout(resizing);
+        sizes.disconnect();
+        sight.disconnect();
     });
 })();
