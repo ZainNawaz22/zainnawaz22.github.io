@@ -343,7 +343,7 @@
 
     const state = { press: calm.matches ? 1 : 0, touch: 0, x: 0, y: 0, drift: 0 };
     const goal = { touch: 0, x: 0, y: 0, drift: 0 };
-    let queued = 0, last = 0, visible = true;
+    let queued = 0, settling = 0, last = 0, visible = true;
     let ran = 0, slow = 0, steady = 0, patience = 60;
 
     function draw(scale) {
@@ -391,11 +391,17 @@
             if (Math.abs(goal[key] - state[key]) > (key === "touch" ? .004 : .3)) moving = true;
             else state[key] = goal[key];
         }
-        draw(moving ? quality : 1);
-        if (moving && visible) wake();
-        else last = 0;
+        draw(quality);
+        if (moving && visible) return wake();
+        last = 0;
+        // Settle sharp, but not between two moves of the pointer: each change of
+        // resolution makes the browser allocate the canvas again.
+        if (quality < 1) settling = setTimeout(draw, 400, 1);
     }
-    function wake() { queued ||= requestAnimationFrame(tick); }
+    function wake() {
+        clearTimeout(settling);
+        queued ||= requestAnimationFrame(tick);
+    }
 
     layout();
     draw(1);
