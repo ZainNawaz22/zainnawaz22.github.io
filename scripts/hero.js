@@ -8,6 +8,26 @@
     const intro = document.querySelector(".intro");
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     if (matchMedia("(forced-colors: active)").matches) return;
+
+    // Let the page start and paint before the hero does any work. Straight after a frame
+    // its layout is done, so measuring it is free.
+    const frame = () => new Promise(done => requestAnimationFrame(() => setTimeout(done)));
+    await frame();
+
+    let width, height, ratio;
+    function fit(scale) {
+        const w = Math.round(width * ratio * scale), h = Math.round(height * ratio * scale);
+        if (canvas.width !== w) canvas.width = w;
+        if (canvas.height !== h) canvas.height = h;
+    }
+    function resize() {
+        width = hero.clientWidth;
+        height = hero.clientHeight;
+        // Stay under about 2.6 million pixels, which older laptops can fill.
+        ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (width * height)));
+        fit(1);
+    }
+    resize();
     const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "low-power" });
     if (!gl) return;
 
@@ -155,6 +175,14 @@
         return program;
     }
     const programs = [fragment, shrink, down, across].map(build);
+
+    // The browser compiles these off the main thread, as long as nothing asks how it went
+    // before it is done.
+    const parallel = gl.getExtension("KHR_parallel_shader_compile");
+    const compiled = () => !parallel || programs.every(program => gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR));
+    await document.fonts.load(`100px ${getComputedStyle(words[0]).fontFamily}`, "Zain Nawaz").catch(() => {});
+    do await frame(); while (!compiled());
+
     for (const program of programs) {
         if (gl.getProgramParameter(program, gl.LINK_STATUS)) continue;
         console.error(gl.getProgramInfoLog(program));
@@ -194,7 +222,7 @@
         gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
-    let width, height, ratio, quality = 1;
+    let quality = 1;
 
     // The heading's font, where each word's baseline starts, and the box its ink fills.
     function measure() {
@@ -253,11 +281,7 @@
     }
 
     function layout() {
-        width = hero.clientWidth;
-        height = hero.clientHeight;
-        // Stay under about 2.6 million pixels, which older laptops can fill.
-        ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (width * height)));
-
+        resize();
         const heading = measure();
         const sharp = crop(heading, Math.round(width * ratio) / width, Math.round(height * ratio) / height, 2);
         // Chrome draws type above 324 pixels from its outlines. Below that it first makes
@@ -298,13 +322,9 @@
     let queued = 0, last = 0, slow = 0, visible = true;
 
     function draw(scale) {
-        const w = Math.round(width * ratio * scale), h = Math.round(height * ratio * scale);
-        if (canvas.width !== w || canvas.height !== h) {
-            canvas.width = w;
-            canvas.height = h;
-        }
-        gl.viewport(0, 0, w, h);
-        gl.uniform1f(at.ratio, w / width);
+        fit(scale);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.uniform1f(at.ratio, canvas.width / width);
         gl.uniform1f(at.press, state.press);
         gl.uniform1f(at.touch, state.touch);
         gl.uniform1f(at.drift, state.drift);
@@ -333,7 +353,6 @@
     }
     function wake() { queued ||= requestAnimationFrame(tick); }
 
-    await document.fonts.load(`100px ${getComputedStyle(words[0]).fontFamily}`, "Zain Nawaz").catch(() => {});
     layout();
     draw(1);
     document.documentElement.classList.add("live");
