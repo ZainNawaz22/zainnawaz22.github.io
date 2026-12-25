@@ -21,6 +21,7 @@
     uniform sampler2D field, letters;
     uniform vec2 size, pointer;
     uniform vec4 window;      // the clear area behind the introduction
+    uniform vec4 plate;       // the part of the hero the letters cover
     uniform float ratio, type, press, touch, drift;
     out vec4 colour;
 
@@ -81,7 +82,7 @@
 
         // Letters are the same lines, pressed until they close up.
         vec3 face = mix(ink, PALE, rule(phase, mix(.25, 2.2, local)));
-        float glyph = textureLod(letters, p / size, 0.).r;
+        float glyph = textureLod(letters, (p - plate.xy) / plate.zw, 0.).r;
         colour = vec4(mix(ground, face, glyph), 1);
     }`;
 
@@ -98,7 +99,7 @@
         return;
     }
     gl.useProgram(program);
-    const at = Object.fromEntries(["field", "letters", "size", "pointer", "window", "ratio", "type", "press", "touch", "drift"]
+    const at = Object.fromEntries(["field", "letters", "size", "pointer", "window", "plate", "ratio", "type", "press", "touch", "drift"]
         .map(name => [name, gl.getUniformLocation(program, name)]));
 
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -141,7 +142,7 @@
 
     let width, height, ratio, quality = 1;
 
-    // The heading's font, and where each word's baseline starts.
+    // The heading's font, where each word's baseline starts, and the box its ink fills.
     function measure() {
         const style = getComputedStyle(words[0]);
         const origin = hero.getBoundingClientRect();
@@ -158,7 +159,16 @@
             y: probes[i].getBoundingClientRect().bottom - origin.top
         }));
         for (const probe of probes) probe.remove();
-        return { marks, size: parseFloat(style.fontSize), font: `${style.fontSize} ${style.fontFamily}`, spacing: style.letterSpacing };
+        const heading = { marks, size: parseFloat(style.fontSize), font: `${style.fontSize} ${style.fontFamily}`, spacing: style.letterSpacing };
+        const pen = document.createElement("canvas").getContext("2d");
+        pen.font = heading.font;
+        pen.letterSpacing = heading.spacing;
+        const boxes = marks.map(({ text, x, y }) => {
+            const box = pen.measureText(text);
+            return [x - box.actualBoundingBoxLeft, y - box.actualBoundingBoxAscent, -x - box.actualBoundingBoxRight, -y - box.actualBoundingBoxDescent];
+        });
+        const [left, top, right, bottom] = [0, 1, 2, 3].map(side => Math.min(...boxes.map(box => box[side])));
+        return Object.assign(heading, { left, top, right: -right, bottom: -bottom });
     }
 
     function typeset(heading, scale) {
@@ -174,6 +184,24 @@
         pen.letterSpacing = heading.spacing;
         for (const { text, x, y } of heading.marks) pen.fillText(text, x, y);
         return sheet;
+    }
+
+    // The heading in white on black, cropped to its ink and a margin. The crop is the
+    // left, top, width and height in page pixels.
+    function print(heading, across, down, margin) {
+        const sheet = document.createElement("canvas");
+        const left = Math.floor((heading.left - margin) * across), top = Math.floor((heading.top - margin) * down);
+        sheet.width = Math.ceil((heading.right + margin) * across) - left;
+        sheet.height = Math.ceil((heading.bottom + margin) * down) - top;
+        const pen = sheet.getContext("2d");
+        pen.fillStyle = "black";
+        pen.fillRect(0, 0, sheet.width, sheet.height);
+        pen.setTransform(across, 0, 0, down, -left, -top);
+        pen.fillStyle = "white";
+        pen.font = heading.font;
+        pen.letterSpacing = heading.spacing;
+        for (const { text, x, y } of heading.marks) pen.fillText(text, x, y);
+        return { sheet, crop: [left / across, top / down, sheet.width / across, sheet.height / down] };
     }
 
     function layout() {
@@ -200,7 +228,9 @@
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, field);
 
         gl.activeTexture(gl.TEXTURE1);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, typeset(heading, ratio));
+        const { sheet, crop } = print(heading, Math.round(width * ratio) / width, Math.round(height * ratio) / height, 2);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, sheet);
+        gl.uniform4f(at.plate, ...crop);
 
         const frame = hero.getBoundingClientRect(), box = intro.getBoundingClientRect();
         gl.uniform2f(at.size, width, height);
