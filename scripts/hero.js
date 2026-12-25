@@ -222,7 +222,13 @@
         gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
-    let quality = 1;
+    let clearing, quality = 1;
+
+    // The middle and half the size of an element, from the hero's corner.
+    function around(element) {
+        const frame = hero.getBoundingClientRect(), box = element.getBoundingClientRect();
+        return [box.left - frame.left + box.width / 2, box.top - frame.top + box.height / 2, box.width / 2, box.height / 2];
+    }
 
     // The heading's font, where each word's baseline starts, and the box its ink fills.
     function measure() {
@@ -311,10 +317,10 @@
         gl.uniform4f(at.plate, ...place(sharp));
         gl.uniform4f(at.bed, ...place(grid));
         gl.uniform1f(at.far, far * cell);
-        const frame = hero.getBoundingClientRect(), box = intro.getBoundingClientRect();
+        clearing = around(intro);
         gl.uniform2f(at.size, width, height);
         gl.uniform1f(at.type, heading.size);
-        gl.uniform4f(at.window, box.left - frame.left + box.width / 2, box.top - frame.top + box.height / 2, box.width / 2, box.height / 2);
+        gl.uniform4f(at.window, ...clearing);
     }
 
     const state = { press: calm.matches ? 1 : 0, touch: 0, x: 0, y: 0, drift: 0 };
@@ -359,11 +365,13 @@
     wake();
 
     let resizing;
-    new ResizeObserver(() => {
-        if (hero.clientWidth === width && hero.clientHeight === height) return;
+    const sizes = new ResizeObserver(() => {
+        if (hero.clientWidth === width && hero.clientHeight === height && `${around(intro)}` === `${clearing}`) return;
         clearTimeout(resizing);
         resizing = setTimeout(() => { layout(); wake(); }, 120);
-    }).observe(hero);
+    });
+    // The introduction also changes on its own, when its font arrives.
+    for (const element of [hero, intro]) sizes.observe(element);
     new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         if (visible) wake();
