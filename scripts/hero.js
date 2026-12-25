@@ -54,7 +54,8 @@
     uniform float far, ratio, type, press, touch, drift;
     out vec4 colour;
 
-    const vec3 PALE = vec3(.886, .937, .910);
+    const vec3 PLAIN = vec3(.039, .220, .200);   // --green, which the hero shows before the press
+    const vec3 PALE = vec3(.886, .937, .910);    // --pale, the heading's own colour
     const vec3 GREEN = vec3(.022, .186, .168);
     const vec3 PETROL = vec3(.020, .315, .335);
     const vec3 COBALT = vec3(.085, .215, .640);
@@ -79,7 +80,7 @@
         float unit = min(size.x, size.y);
         vec2 q = p / unit;
 
-        // The press rolls from left to right once.
+        // The press rolls from left to right once. "local" is how far it has pressed here.
         float local = smoothstep(0., 1., (press * 1.4 - p.x / size.x) / .4);
 
         float d = away(p);
@@ -97,7 +98,7 @@
 
         // Colour: green, moving to petrol, with cobalt where the sheet is lifted.
         vec3 ink = mix(GREEN, PETROL, smoothstep(.25, 1.1, p.x / size.x + .12 * sin(q.y * 3.)));
-        ink = mix(ink, COBALT, near * .8);
+        ink = mix(PLAIN, mix(ink, COBALT, near * .8), local);
 
         // Light the slope of the letters. Elsewhere it would only be multiplied by zero.
         float lit = 0.;
@@ -111,13 +112,13 @@
         ink += vec3(.02, .10, .10) * max(lit, 0.);
 
         float weight = .25 - .17 * max(-lit, 0.) + .10 * max(lit, 0.) + .12 * near;
-        weight *= smoothstep(4., 46., clear) * smoothstep(40., 130., p.y);
+        weight *= smoothstep(4., 46., clear) * smoothstep(40., 130., p.y) * local;
         vec3 ground = mix(ink, PALE, rule(phase, weight) * .92);
 
-        // Letters are the same lines, pressed until they close up.
-        vec3 face = mix(ink, PALE, rule(phase, mix(.25, 2.2, local)));
+        // The letters look like the plain heading from the first frame, so the name never
+        // goes away. The press adds the lines around it.
         float glyph = textureLod(letters, (p - plate.xy) / plate.zw, 0.).r;
-        colour = vec4(mix(ground, face, glyph), 1);
+        colour = vec4(mix(ground, PALE, glyph), 1);
     }`;
 
     // The rest of the hero's setup runs here too, in three small passes. The heading is
