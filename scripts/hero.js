@@ -194,14 +194,12 @@
     await document.fonts.load(`100px ${getComputedStyle(words[0]).fontFamily.split(",")[0]}`, "Zain Nawaz").catch(() => {});
     // The frames spent waiting also show how often this display draws. A power saver may
     // hold it to 30 a second, and drawing less would not make that any faster.
-    const gaps = [];
-    let before = await frame();
+    let beat = 34, before = await frame(), waited = 0;
     do {
         const now = await frame();
-        gaps.push(now - before);
+        beat = Math.min(beat, now - before);
         before = now;
-    } while (gaps.length < 5 || !compiled());
-    let beat = Math.min(34, gaps.sort((a, b) => a - b)[gaps.length >> 1]);
+    } while (++waited < 2 || !compiled());
 
     if (signal.aborted) return;
     for (const program of programs) {
