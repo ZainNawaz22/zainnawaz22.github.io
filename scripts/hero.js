@@ -11,7 +11,7 @@
 
     // Let the page start and paint before the hero does any work. Straight after a frame
     // its layout is done, so measuring it is free.
-    const frame = () => new Promise(done => requestAnimationFrame(() => setTimeout(done)));
+    const frame = () => new Promise(done => requestAnimationFrame(now => setTimeout(done, 0, now)));
     await frame();
 
     let width, height, ratio;
@@ -183,7 +183,16 @@
     const parallel = gl.getExtension("KHR_parallel_shader_compile");
     const compiled = () => !parallel || programs.every(program => gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR));
     await document.fonts.load(`100px ${getComputedStyle(words[0]).fontFamily}`, "Zain Nawaz").catch(() => {});
-    do await frame(); while (!compiled());
+    // The frames spent waiting also show how often this display draws. A power saver may
+    // hold it to 30 a second, and drawing less would not make that any faster.
+    const gaps = [];
+    let before = await frame();
+    do {
+        const now = await frame();
+        gaps.push(now - before);
+        before = now;
+    } while (gaps.length < 5 || !compiled());
+    let beat = Math.min(34, gaps.sort((a, b) => a - b)[gaps.length >> 1]);
 
     for (const program of programs) {
         if (gl.getProgramParameter(program, gl.LINK_STATUS)) continue;
@@ -334,7 +343,8 @@
 
     const state = { press: calm.matches ? 1 : 0, touch: 0, x: 0, y: 0, drift: 0 };
     const goal = { touch: 0, x: 0, y: 0, drift: 0 };
-    let queued = 0, last = 0, slow = 0, visible = true;
+    let queued = 0, last = 0, visible = true;
+    let ran = 0, slow = 0, steady = 0, patience = 60;
 
     function draw(scale) {
         fit(scale);
@@ -347,12 +357,31 @@
         gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
+    // If frames run long, move at a lower resolution. Once they are steady again, raise it,
+    // but wait longer each time that turns out to be too much.
+    function pace(gap) {
+        // The first few frames after a rest are late for reasons of their own.
+        ran = gap ? ran + 1 : 0;
+        if (ran < 4) return;
+        if (gap < beat) beat += (gap - beat) * .1;
+        const long = gap > Math.max(27, beat * 1.6);
+        slow = long ? slow + 1 : Math.max(0, slow - .25);
+        steady = long ? 0 : steady + 1;
+        if (slow > 6 && quality > .5) {
+            quality -= .17;
+            slow = 0;
+            patience *= 2;
+        } else if (steady > patience && quality < 1) {
+            quality = Math.min(1, quality + .17);
+            steady = 0;
+        }
+    }
+
     // Frames are only drawn while something is moving.
     function tick(now) {
         queued = 0;
-        const step = last ? Math.min(now - last, 50) : 16;
-        // If frames run long, move at a lower resolution and settle sharp.
-        if (last && now - last > 27 && ++slow > 6 && quality > .5) { quality -= .17; slow = 0; }
+        const gap = last && now - last, step = gap ? Math.min(gap, 50) : 16;
+        pace(gap);
         last = now;
         state.press = Math.min(1, state.press + step / 1700);
         const ease = 1 - Math.exp(-step / 130);
